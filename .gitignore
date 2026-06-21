@@ -1,0 +1,16 @@
+# Environment & secrets
+.env
+*.tfvars
+
+# Terraform
+.terraform/
+.terraform.lock.hcl
+terraform.tfstate
+terraform.tfstate.*
+
+# Node
+node_modules/
+
+# Exports
+data/exports/*.csv
+data/exports/*.json

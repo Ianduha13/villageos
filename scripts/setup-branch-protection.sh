@@ -20,7 +20,8 @@ gh api -X PUT "repos/${REPO}/branches/main/protection" \
       { "context": "Tests & Coverage" },
       { "context": "SAST (Semgrep)" },
       { "context": "SCA (npm audit)" },
-      { "context": "SCA (OSV-Scanner)" }
+      { "context": "SCA (OSV-Scanner)" },
+      { "context": "IaC (Terraform)" }
     ]
   },
   "enforce_admins": true,

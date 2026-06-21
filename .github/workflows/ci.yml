@@ -107,5 +107,61 @@ jobs:
           chmod +x osv-scanner
       - run: ./osv-scanner scan --lockfile=package-lock.json
 
-  # --- Added in Sprint 1 (IaC): tfsec / checkov / trivy config + terraform validate ---
+  iac:
+    name: IaC (Terraform)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      # Terraform and the IaC scanners are installed as pinned, checksum-verified
+      # binaries (the same supply-chain pattern as the gitleaks/OSV jobs) rather
+      # than via marketplace actions, so the toolchain is reproducible and
+      # auditable. Bump each version together with its checksum when upgrading.
+      - name: Install pinned IaC toolchain (checksum-verified)
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin" && cd "$RUNNER_TEMP"
+          # Terraform 1.15.6
+          curl -sSfL https://releases.hashicorp.com/terraform/1.15.6/terraform_1.15.6_linux_amd64.zip -o terraform.zip
+          echo "a7150d3b0e1b5c466ad42e8c499954a3c54645f8b56b385fa025d34f7e88faa9  terraform.zip" | sha256sum -c -
+          unzip -o terraform.zip terraform -d bin
+          # tflint 0.63.1
+          curl -sSfL https://github.com/terraform-linters/tflint/releases/download/v0.63.1/tflint_linux_amd64.zip -o tflint.zip
+          echo "8441a7d97df20431f19c9b9d27ff4c63e308c964e86660bc7cc0cf7bbe0725e8  tflint.zip" | sha256sum -c -
+          unzip -o tflint.zip tflint -d bin
+          # tfsec 1.28.14
+          curl -sSfL https://github.com/aquasecurity/tfsec/releases/download/v1.28.14/tfsec_1.28.14_linux_amd64.tar.gz -o tfsec.tar.gz
+          echo "329ae7f67f2f1813ebe08de498719ea7003c75d3ca24bb0b038369062508008e  tfsec.tar.gz" | sha256sum -c -
+          tar -xzf tfsec.tar.gz -C bin tfsec
+          # trivy 0.71.2
+          curl -sSfL https://github.com/aquasecurity/trivy/releases/download/v0.71.2/trivy_0.71.2_Linux-64bit.tar.gz -o trivy.tar.gz
+          echo "0510e71e2fd39bf863856d499c8dc19feb4e7336546394c502a8f5cc7ab27460  trivy.tar.gz" | sha256sum -c -
+          tar -xzf trivy.tar.gz -C bin trivy
+          chmod +x bin/*
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      # checkov ships as a Python package, not a single release binary, so it is
+      # pinned by exact version (installed from PyPI over TLS) — the closest
+      # equivalent of the binary-checksum pin used for the tools above.
+      - name: Install checkov (pinned version)
+        run: pipx install checkov==3.3.0
+      - name: terraform fmt (check)
+        run: terraform -chdir=infra/terraform/local-docker fmt -check -recursive
+      - name: terraform init (no backend)
+        run: terraform -chdir=infra/terraform/local-docker init -backend=false
+      - name: terraform validate
+        run: terraform -chdir=infra/terraform/local-docker validate
+      - name: tflint
+        run: |
+          tflint --init --chdir=infra/terraform/local-docker
+          tflint --chdir=infra/terraform/local-docker
+      # Policy (plan §5.4): High/Critical findings block; lower severities are
+      # surfaced but non-blocking. tfsec/trivy are gated to HIGH+ explicitly;
+      # `trivy config` otherwise only reports (exit 0). checkov keeps its default
+      # (fail on any failed check) — its severity gate is tuned in PR3 when real
+      # container resources exist; genuine low-severity false-positives are then
+      # skipped with a recorded rationale (R11).
+      - name: tfsec
+        run: tfsec --minimum-severity HIGH infra/terraform/local-docker
+      - name: checkov
+        run: checkov -d infra/terraform/local-docker
+      - name: trivy config
+        run: trivy config --severity HIGH,CRITICAL --exit-code 1 infra/terraform/local-docker
   # --- Added in Sprint 5–6 (DAST): OWASP ZAP baseline against running api ---

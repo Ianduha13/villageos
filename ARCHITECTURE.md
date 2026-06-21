@@ -215,7 +215,7 @@ history the source of truth for metrics.
 .env
 *.tfvars
 .terraform/
-.terraform.lock.hcl
+# .terraform.lock.hcl is committed (multi-platform) — see ADR-0011
 terraform.tfstate
 terraform.tfstate.*
 node_modules/
@@ -223,8 +223,9 @@ data/exports/*.csv
 data/exports/*.json
 ```
 
-> Note: `.terraform.lock.hcl` is often committed in production for reproducible provider locking; for
-> this POC it may be ignored initially.
+> Note: `.terraform.lock.hcl` **is committed** (multi-platform hashes) for reproducible, verifiable
+> provider locking — the Cell's primary supply-chain pin. This supersedes the earlier "may be ignored
+> initially" stance; see [ADR-0011](docs/adr/0011-commit-terraform-lock-file.md).
 
 ---
 

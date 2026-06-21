@@ -28,7 +28,7 @@ manager — see `docs/EXECUTION_GUIDE.md` Appendix B.
 | **2** | `git push`          | unit tests must pass                                                                                                        | `.husky/pre-push`                        |
 | **3** | Pull Request        | AI **code review** of the diff vs. plan + conventions + correctness                                                         | `superpowers:code-reviewer` agent        |
 | **4** | Pull Request        | AI **security review** (OWASP / API / LLM Top 10, IaC, secrets)                                                             | `/security-review` skill                 |
-| **5** | Pull Request / push | CI: lint · secret-scan · commitlint · test · SAST · SCA (npm audit + OSV-Scanner)                                           | `.github/workflows/ci.yml`               |
+| **5** | Pull Request / push | CI: lint · secret-scan · commitlint · test · SAST · SCA (npm audit + OSV-Scanner) · IaC (Terraform, from S1)                | `.github/workflows/ci.yml`               |
 
 **Fail-closed:** a failure at any gate blocks every downstream gate. A red test never reaches review.
 You adjudicate code-review dismissals and record the reason on the PR — preserving human-in-the-loop.
@@ -42,7 +42,7 @@ dismiss only genuine false-positives, each with a recorded reason.
 - **Conventional Commits** ([1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)) — enforced by
   commitlint:
   - **Types:** `feat fix docs refactor perf test build ci chore revert`
-  - **Scopes:** `web api worker infra terraform sql scripts docs metrics ai repo release deps`
+  - **Scopes:** `web api worker infra terraform sql scripts docs metrics ai repo release deps deps-dev`
   - **SemVer:** `fix:` → PATCH · `feat:` → MINOR · `feat!:` / `BREAKING CHANGE:` → MAJOR
     (the POC stays in `0.y.z` until `v0.1.0` at Sprint 6).
 - **Merge:** squash-merge only; `main` stays linear and always green/releasable.
@@ -60,7 +60,7 @@ are green.
 Configure once in **GitHub → Settings → Branches** (or run `scripts/setup-branch-protection.sh`):
 
 - [ ] Require a pull request before merging (no direct commits)
-- [ ] Require status checks to pass: `lint`, `secret-scan`, `commitlint`, `test`, `sast`, `sca`
+- [ ] Require status checks to pass: `lint`, `secret-scan`, `commitlint`, `test`, `sast`, `sca`, `osv-scan`, `iac`
 - [ ] Require linear history; require branches up to date
 - [ ] No force-push; no deletions
 - [ ] Squash-merge only (recommended)

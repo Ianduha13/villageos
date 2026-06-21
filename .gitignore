@@ -7,11 +7,15 @@
 
 # --- Terraform state & cache ---
 .terraform/
-.terraform.lock.hcl
 terraform.tfstate
 terraform.tfstate.*
 *.tfplan
 crash.log
+# .terraform.lock.hcl is COMMITTED (ADR-0011) for reproducible, multi-platform
+# provider hashes — the sprint's primary supply-chain artifact — so it is NOT
+# ignored. The explicit un-ignore keeps it tracked even if a broader lock-file
+# ignore is ever added for future Terraform modules.
+!.terraform.lock.hcl
 
 # --- Node / tooling ---
 node_modules/

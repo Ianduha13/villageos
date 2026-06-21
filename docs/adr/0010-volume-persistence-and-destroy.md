@@ -1,0 +1,7 @@
+# ADR-0010: Volume persistence and destroy behavior
+
+- **Status:** Accepted
+- **Date:** 2026-06-21
+- **Context:** The Cell's stateful data — PostgreSQL relational/vector data, MinIO proof artifacts, and Ollama models — lives in three named Docker volumes. Operators need data to survive container restarts (AC-T4) but expect `make infra-down` to be a clean teardown.
+- **Decision:** Provision three explicit **named volumes** (`postgres_data` → `/var/lib/postgresql/data`, `minio_data` → `/data`, `ollama_models` → `/root/.ollama`). **Restart preserves data** (the AC-T4 guarantee). **`terraform destroy` (`make infra-down`) removes the volumes and their data by default** (clean teardown). A **`retain_volumes`** variable (default `false`) is provided for operators who want data to survive destroy; because the Docker provider exposes no per-resource destroy-retention attribute and `prevent_destroy` cannot be variable-driven, enforcement is **operational** — the teardown flow detaches the volumes from Terraform state before destroy when the flag is set (wired in PR6).
+- **Consequences:** Predictable clean teardown; restart-persistence is guaranteed and verified by the AC-T4 restart test (PR6). Redis is intentionally volume-less (ephemeral queue, ADR-0004), so its data does not persist by design. Destroy is **destructive by default** — documented prominently in the README (PR6) so operators opt into retention deliberately.

@@ -1,0 +1,25 @@
+{
+  "extends": ["@commitlint/config-conventional"],
+  "rules": {
+    "scope-enum": [
+      2,
+      "always",
+      [
+        "web",
+        "api",
+        "worker",
+        "infra",
+        "terraform",
+        "sql",
+        "scripts",
+        "docs",
+        "metrics",
+        "ai",
+        "repo",
+        "release",
+        "deps",
+        "deps-dev"
+      ]
+    ]
+  }
+}

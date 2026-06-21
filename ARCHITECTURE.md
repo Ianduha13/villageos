@@ -30,15 +30,15 @@ Three properties drive every decision:
 
 ## 2. Components & Responsibilities
 
-| Component | Container | Responsibility | Talks to |
-|---|---|---|---|
-| **Web** | `villageos-web` | Presentation layer: Dashboard, Claims, Claim Detail, Metrics, Export | api (HTTP) |
-| **API** | `villageos-api` | Domain logic; persistence; writes events; enqueues AI jobs; serves metrics/export | postgres, redis, minio |
-| **Worker** | `villageos-worker` | AI Steward: consumes jobs, calls inference, persists `ai_insights`, writes events | redis, ollama, postgres |
-| **Postgres (+pgvector)** | `villageos-postgres` | Canonical state store and embeddings | — |
-| **Redis** | `villageos-redis` | Async job queue between api and worker | — |
-| **MinIO** | `villageos-minio` | S3-compatible object storage for proof artifacts | — |
-| **Ollama** | `villageos-ollama` | Local LLM inference (chat + embeddings) | — |
+| Component                | Container            | Responsibility                                                                    | Talks to                |
+| ------------------------ | -------------------- | --------------------------------------------------------------------------------- | ----------------------- |
+| **Web**                  | `villageos-web`      | Presentation layer: Dashboard, Claims, Claim Detail, Metrics, Export              | api (HTTP)              |
+| **API**                  | `villageos-api`      | Domain logic; persistence; writes events; enqueues AI jobs; serves metrics/export | postgres, redis, minio  |
+| **Worker**               | `villageos-worker`   | AI Steward: consumes jobs, calls inference, persists `ai_insights`, writes events | redis, ollama, postgres |
+| **Postgres (+pgvector)** | `villageos-postgres` | Canonical state store and embeddings                                              | —                       |
+| **Redis**                | `villageos-redis`    | Async job queue between api and worker                                            | —                       |
+| **MinIO**                | `villageos-minio`    | S3-compatible object storage for proof artifacts                                  | —                       |
+| **Ollama**               | `villageos-ollama`   | Local LLM inference (chat + embeddings)                                           | —                       |
 
 **Network:** `villageos-network` — a single Docker bridge network; services resolve each other by
 name (`postgres`, `redis`, `minio`, `ollama`, `api`, `worker`, `web`), with network aliases if the
@@ -121,22 +121,23 @@ VillageOS Cell
 
 ## 4. Design Patterns
 
-| Pattern | Where | Why |
-|---|---|---|
-| **Infrastructure as Code (IaC)** | `infra/terraform/local-docker/` | Declarative, reproducible provisioning; clean path to k8s/cloud. |
-| **Event ledger / event sourcing (lightweight)** | `events` table | Every important action emits an event, giving an auditable coordination history independent of mutable state. |
-| **Asynchronous worker + queue** | `api` → `redis` → `worker` | Decouples slow LLM inference from the request path; keeps the API responsive and lets workers scale independently. |
-| **Provider / Adapter** | inference adapter | Abstracts the LLM backend so Ollama can be swapped for llama.cpp, vLLM, or any OpenAI-compatible API without touching domain logic. |
-| **Human-in-the-loop review gate** | `ai_insights.human_review_status` | The AI Steward assists but never decides; insights carry `pending/accepted/rejected/edited`. |
-| **Twelve-factor configuration** | `.env` / `terraform.tfvars` | Config via environment; no secrets in source; only `*.example` committed. |
-| **Object storage offload** | `minio` | Binary proof artifacts live in S3-compatible storage, not the relational DB. |
-| **Deterministic naming & single network** | `villageos-*`, `villageos-network` | Predictable service discovery and idempotent infrastructure. |
+| Pattern                                         | Where                              | Why                                                                                                                                 |
+| ----------------------------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| **Infrastructure as Code (IaC)**                | `infra/terraform/local-docker/`    | Declarative, reproducible provisioning; clean path to k8s/cloud.                                                                    |
+| **Event ledger / event sourcing (lightweight)** | `events` table                     | Every important action emits an event, giving an auditable coordination history independent of mutable state.                       |
+| **Asynchronous worker + queue**                 | `api` → `redis` → `worker`         | Decouples slow LLM inference from the request path; keeps the API responsive and lets workers scale independently.                  |
+| **Provider / Adapter**                          | inference adapter                  | Abstracts the LLM backend so Ollama can be swapped for llama.cpp, vLLM, or any OpenAI-compatible API without touching domain logic. |
+| **Human-in-the-loop review gate**               | `ai_insights.human_review_status`  | The AI Steward assists but never decides; insights carry `pending/accepted/rejected/edited`.                                        |
+| **Twelve-factor configuration**                 | `.env` / `terraform.tfvars`        | Config via environment; no secrets in source; only `*.example` committed.                                                           |
+| **Object storage offload**                      | `minio`                            | Binary proof artifacts live in S3-compatible storage, not the relational DB.                                                        |
+| **Deterministic naming & single network**       | `villageos-*`, `villageos-network` | Predictable service discovery and idempotent infrastructure.                                                                        |
 
 ---
 
 ## 5. Architectural Decisions (ADR-style)
 
 ### ADR-1 — Terraform as primary orchestrator (not Docker Compose)
+
 - **Context:** The Cell must run locally now but evolve to Kubernetes/cloud later.
 - **Decision:** Use Terraform with the `kreuzwerker/docker` provider as the single orchestration
   layer. Docker Compose is referenced only for comparison/migration notes.
@@ -145,6 +146,7 @@ VillageOS Cell
 - **Consequences:** Slightly more verbose locally; a large payoff in portability and reproducibility.
 
 ### ADR-2 — Local inference via Ollama, behind an adapter
+
 - **Context:** The POC must be local-first and cost-free, yet not lock into one model server.
 - **Decision:** Default to Ollama (`llama3.2`, `nomic-embed-text`); isolate it behind an inference
   adapter interface.
@@ -153,6 +155,7 @@ VillageOS Cell
 - **Consequences:** Model downloads require disk/bandwidth; inference latency depends on local hardware.
 
 ### ADR-3 — PostgreSQL 16 + pgvector as the single canonical store
+
 - **Context:** The POC needs relational state and semantic similarity (duplicate detection).
 - **Decision:** Use one Postgres instance with the pgvector extension for both relational data and
   embeddings.
@@ -160,18 +163,21 @@ VillageOS Cell
 - **Consequences:** Vector workloads share the primary DB — acceptable at POC scale, revisited at cluster scale.
 
 ### ADR-4 — Redis as the AI job queue
+
 - **Context:** LLM calls are slow and must not block the API.
 - **Decision:** Use Redis 7 as the queue between `api` and `worker`.
 - **Rationale:** Simple, ubiquitous, low-overhead; sufficient for POC throughput.
 - **Consequences:** Redis is in-memory; durability guarantees are modest — acceptable for the POC, and replaceable by a managed queue later.
 
 ### ADR-5 — MinIO for proof artifacts
+
 - **Context:** Proofs can be files (images, documents) that don't belong in a relational table.
 - **Decision:** Store artifacts in MinIO (S3-compatible); proofs reference them by `uri`.
 - **Rationale:** S3-compatible API means the same code works against managed S3 in the cloud.
 - **Consequences:** One more service to run locally; trivially swappable for external S3 later.
 
 ### ADR-6 — Exclude heavyweight infrastructure at POC stage
+
 - **Context:** Risk of overengineering a research POC.
 - **Decision:** Explicitly exclude Kafka, blockchain, IPFS, service mesh, Istio, Vault, ArgoCD,
   multi-region, heavy observability, and excessive microservices.
@@ -229,18 +235,18 @@ data/exports/*.json
 The Cell is cluster-ready: a second Terraform module (`infra/terraform/k8s/`) maps each resource to
 Kubernetes, reusing the same variables as ConfigMaps/Secrets.
 
-| Terraform Local Docker | Terraform Kubernetes |
-|---|---|
-| `docker_container.web` | `kubernetes_deployment.web` + `kubernetes_service.web` |
-| `docker_container.api` | `kubernetes_deployment.api` + `kubernetes_service.api` |
-| `docker_container.worker` | `kubernetes_deployment.worker` |
+| Terraform Local Docker      | Terraform Kubernetes                                   |
+| --------------------------- | ------------------------------------------------------ |
+| `docker_container.web`      | `kubernetes_deployment.web` + `kubernetes_service.web` |
+| `docker_container.api`      | `kubernetes_deployment.api` + `kubernetes_service.api` |
+| `docker_container.worker`   | `kubernetes_deployment.worker`                         |
 | `docker_container.postgres` | `kubernetes_stateful_set.postgres` or managed Postgres |
-| `docker_container.redis` | `kubernetes_deployment.redis` or managed Redis |
-| `docker_container.minio` | `kubernetes_stateful_set.minio` or external S3 |
-| `docker_container.ollama` | `kubernetes_deployment.ollama` with PVC |
-| Docker volumes | PersistentVolumeClaims |
-| Docker network | Kubernetes Services |
-| Terraform variables | ConfigMaps and Secrets |
+| `docker_container.redis`    | `kubernetes_deployment.redis` or managed Redis         |
+| `docker_container.minio`    | `kubernetes_stateful_set.minio` or external S3         |
+| `docker_container.ollama`   | `kubernetes_deployment.ollama` with PVC                |
+| Docker volumes              | PersistentVolumeClaims                                 |
+| Docker network              | Kubernetes Services                                    |
+| Terraform variables         | ConfigMaps and Secrets                                 |
 
 Planned future structure:
 

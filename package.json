@@ -1,0 +1,36 @@
+{
+  "name": "villageos-cell",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "prepare": "husky",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run",
+    "test:unit": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "scan:secrets": "gitleaks protect --staged --redact --verbose",
+    "scan:deps": "bash scripts/audit-supply-chain.sh",
+    "tf:fmt": "terraform -chdir=infra/terraform/local-docker fmt -recursive",
+    "tf:lint": "tflint --chdir=infra/terraform/local-docker"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.0.2",
+    "@commitlint/config-conventional": "^21.0.2",
+    "@eslint/js": "^10.0.1",
+    "@vitest/coverage-v8": "^4.1.9",
+    "eslint": "^10.5.0",
+    "eslint-plugin-security": "^4.0.1",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.4.0",
+    "prettier": "^3.8.4",
+    "vitest": "^4.1.9"
+  }
+}

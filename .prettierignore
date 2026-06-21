@@ -1,0 +1,7 @@
+node_modules
+coverage
+dist
+build
+data/exports
+.husky/_
+package-lock.json

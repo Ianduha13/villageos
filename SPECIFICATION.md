@@ -44,75 +44,75 @@ Functional requirements are identified as **FR-#**.
 
 ### 2.1 Claims
 
-| ID | Requirement |
-|---|---|
-| FR-1 | The system SHALL allow a user to create a claim (`POST /claims`). |
-| FR-2 | The system SHALL list claims (`GET /claims`) and return a single claim (`GET /claims/:id`). |
-| FR-3 | The system SHALL allow updating a claim, including its status (`PATCH /claims/:id`). |
+| ID   | Requirement                                                                                                  |
+| ---- | ------------------------------------------------------------------------------------------------------------ |
+| FR-1 | The system SHALL allow a user to create a claim (`POST /claims`).                                            |
+| FR-2 | The system SHALL list claims (`GET /claims`) and return a single claim (`GET /claims/:id`).                  |
+| FR-3 | The system SHALL allow updating a claim, including its status (`PATCH /claims/:id`).                         |
 | FR-4 | A claim SHALL have a `type` from the valid claim-type enum and a `status` from the valid status enum (§4.2). |
-| FR-5 | Creating a claim SHALL record a `claim.created` event in the event ledger. |
+| FR-5 | Creating a claim SHALL record a `claim.created` event in the event ledger.                                   |
 
 ### 2.2 Proofs
 
-| ID | Requirement |
-|---|---|
-| FR-6 | The system SHALL allow attaching a proof to a claim (`POST /claims/:id/proofs`). |
-| FR-7 | The system SHALL list a claim's proofs (`GET /claims/:id/proofs`). |
-| FR-8 | A proof SHALL have a `proof_type` from the valid proof-type enum (§4.3). |
-| FR-9 | Attaching a proof SHALL record a `proof.attached` event. |
+| ID    | Requirement                                                                          |
+| ----- | ------------------------------------------------------------------------------------ |
+| FR-6  | The system SHALL allow attaching a proof to a claim (`POST /claims/:id/proofs`).     |
+| FR-7  | The system SHALL list a claim's proofs (`GET /claims/:id/proofs`).                   |
+| FR-8  | A proof SHALL have a `proof_type` from the valid proof-type enum (§4.3).             |
+| FR-9  | Attaching a proof SHALL record a `proof.attached` event.                             |
 | FR-10 | Proof artifacts (files) SHALL be storable in MinIO; proofs reference them via `uri`. |
 
 ### 2.3 Decisions
 
-| ID | Requirement |
-|---|---|
+| ID    | Requirement                                                                             |
+| ----- | --------------------------------------------------------------------------------------- |
 | FR-11 | The system SHALL allow recording a decision for a claim (`POST /claims/:id/decisions`). |
-| FR-12 | The system SHALL list decisions (`GET /decisions`). |
-| FR-13 | Creating a decision SHALL record a `decision.created` event. |
+| FR-12 | The system SHALL list decisions (`GET /decisions`).                                     |
+| FR-13 | Creating a decision SHALL record a `decision.created` event.                            |
 
 ### 2.4 Projects
 
-| ID | Requirement |
-|---|---|
+| ID    | Requirement                                                                             |
+| ----- | --------------------------------------------------------------------------------------- |
 | FR-14 | The system SHALL allow creating microprojects from claims/decisions (`POST /projects`). |
-| FR-15 | The system SHALL list (`GET /projects`) and update (`PATCH /projects/:id`) projects. |
-| FR-16 | Creating a project SHALL record a `project.created` event. |
+| FR-15 | The system SHALL list (`GET /projects`) and update (`PATCH /projects/:id`) projects.    |
+| FR-16 | Creating a project SHALL record a `project.created` event.                              |
 
 ### 2.5 AI Steward Insights
 
-| ID | Requirement |
-|---|---|
-| FR-17 | The system SHALL run AI analysis asynchronously through Redis (§6.2). |
-| FR-18 | A user SHALL be able to request analysis (`POST /claims/:id/ai/analyze`). |
-| FR-19 | The system SHALL list AI insights for a claim (`GET /claims/:id/ai-insights`). |
+| ID    | Requirement                                                                         |
+| ----- | ----------------------------------------------------------------------------------- |
+| FR-17 | The system SHALL run AI analysis asynchronously through Redis (§6.2).               |
+| FR-18 | A user SHALL be able to request analysis (`POST /claims/:id/ai/analyze`).           |
+| FR-19 | The system SHALL list AI insights for a claim (`GET /claims/:id/ai-insights`).      |
 | FR-20 | Every AI insight SHALL record `model_provider`, `model_name`, and `prompt_version`. |
-| FR-21 | Every AI insight SHALL carry a `human_review_status` and remain human-reviewable. |
-| FR-22 | The AI Steward SHALL NOT make final decisions. |
-| FR-23 | Producing an insight SHALL record an `ai_insight.created` event. |
+| FR-21 | Every AI insight SHALL carry a `human_review_status` and remain human-reviewable.   |
+| FR-22 | The AI Steward SHALL NOT make final decisions.                                      |
+| FR-23 | Producing an insight SHALL record an `ai_insight.created` event.                    |
 
 ### 2.6 Metrics & Export
 
-| ID | Requirement |
-|---|---|
+| ID    | Requirement                                                                                              |
+| ----- | -------------------------------------------------------------------------------------------------------- |
 | FR-24 | The system SHALL expose aggregate metrics (`GET /metrics`) including the 11-field metrics object (§7.1). |
-| FR-25 | The system SHALL expose coordination-specific metrics (`GET /metrics/coordination`). |
+| FR-25 | The system SHALL expose coordination-specific metrics (`GET /metrics/coordination`).                     |
 | FR-26 | The system SHALL compute **CCI-v0** from available submetrics, returning `null` for missing ones (§7.2). |
-| FR-27 | The system SHALL export the dataset as JSON (`GET /export/json`) and CSV (`GET /export/csv`). |
+| FR-27 | The system SHALL export the dataset as JSON (`GET /export/json`) and CSV (`GET /export/csv`).            |
 
 ### 2.7 Health & Readiness
 
-| ID | Requirement |
-|---|---|
+| ID    | Requirement                                                                    |
+| ----- | ------------------------------------------------------------------------------ |
 | FR-28 | The system SHALL expose `GET /health` (liveness) and `GET /ready` (readiness). |
 
 ### 2.8 Web Interface
 
-| ID | Requirement |
-|---|---|
-| FR-29 | The web UI SHALL provide a Dashboard (totals, ratios, decisions, projects, AI insights, CCI-v0). |
-| FR-30 | The web UI SHALL allow create/list/view of claims, status update, proof attach, and AI analysis request. |
+| ID    | Requirement                                                                                                       |
+| ----- | ----------------------------------------------------------------------------------------------------------------- |
+| FR-29 | The web UI SHALL provide a Dashboard (totals, ratios, decisions, projects, AI insights, CCI-v0).                  |
+| FR-30 | The web UI SHALL allow create/list/view of claims, status update, proof attach, and AI analysis request.          |
 | FR-31 | The Claim Detail screen SHALL show title, description, status, proofs, decisions, AI insights, and event history. |
-| FR-32 | The web UI SHALL provide a Metrics screen and JSON/CSV export actions. |
+| FR-32 | The web UI SHALL provide a Metrics screen and JSON/CSV export actions.                                            |
 
 ---
 
@@ -120,20 +120,20 @@ Functional requirements are identified as **FR-#**.
 
 Non-functional requirements are identified as **NFR-#**.
 
-| ID | Category | Requirement |
-|---|---|---|
-| NFR-1 | Orchestration | Terraform SHALL be the primary provisioning mechanism. Docker Compose SHALL NOT be used for primary orchestration (only for comparison/migration notes). |
-| NFR-2 | Reproducibility | `terraform init/plan/apply/destroy` SHALL succeed from `infra/terraform/local-docker/`. |
-| NFR-3 | Persistence | Postgres, MinIO, and Ollama data SHALL persist across container restarts via named Docker volumes. |
-| NFR-4 | Local-first | The full system SHALL run locally with no mandatory cloud dependency. |
-| NFR-5 | Cluster-ready | Resources SHALL map cleanly to Kubernetes (§8 of ARCHITECTURE). |
-| NFR-6 | Determinism | Containers SHALL use deterministic names (`villageos-*`) and a single network (`villageos-network`). |
-| NFR-7 | Service discovery | Services SHALL resolve each other by name on the Docker network (network aliases if required). |
-| NFR-8 | Configuration | Configuration SHALL be supplied via environment variables / Terraform variables (12-factor); no secrets committed. |
-| NFR-9 | Portability of inference | The inference adapter SHALL abstract the LLM provider to allow Ollama, llama.cpp, vLLM, or OpenAI-compatible backends. |
-| NFR-10 | Simplicity | The system SHALL prefer boring technology and avoid the excluded stack (§5.3). |
-| NFR-11 | Security/Governance | The system SHALL follow the security & governance rules in §9. |
-| NFR-12 | Observability (minimal) | Container logs SHALL be accessible (`make logs-*`); no heavy observability stack required. |
+| ID     | Category                 | Requirement                                                                                                                                              |
+| ------ | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| NFR-1  | Orchestration            | Terraform SHALL be the primary provisioning mechanism. Docker Compose SHALL NOT be used for primary orchestration (only for comparison/migration notes). |
+| NFR-2  | Reproducibility          | `terraform init/plan/apply/destroy` SHALL succeed from `infra/terraform/local-docker/`.                                                                  |
+| NFR-3  | Persistence              | Postgres, MinIO, and Ollama data SHALL persist across container restarts via named Docker volumes.                                                       |
+| NFR-4  | Local-first              | The full system SHALL run locally with no mandatory cloud dependency.                                                                                    |
+| NFR-5  | Cluster-ready            | Resources SHALL map cleanly to Kubernetes (§8 of ARCHITECTURE).                                                                                          |
+| NFR-6  | Determinism              | Containers SHALL use deterministic names (`villageos-*`) and a single network (`villageos-network`).                                                     |
+| NFR-7  | Service discovery        | Services SHALL resolve each other by name on the Docker network (network aliases if required).                                                           |
+| NFR-8  | Configuration            | Configuration SHALL be supplied via environment variables / Terraform variables (12-factor); no secrets committed.                                       |
+| NFR-9  | Portability of inference | The inference adapter SHALL abstract the LLM provider to allow Ollama, llama.cpp, vLLM, or OpenAI-compatible backends.                                   |
+| NFR-10 | Simplicity               | The system SHALL prefer boring technology and avoid the excluded stack (§5.3).                                                                           |
+| NFR-11 | Security/Governance      | The system SHALL follow the security & governance rules in §9.                                                                                           |
+| NFR-12 | Observability (minimal)  | Container logs SHALL be accessible (`make logs-*`); no heavy observability stack required.                                                               |
 
 ---
 
@@ -144,92 +144,92 @@ The canonical store is **PostgreSQL 16 with pgvector**. The schema is created by
 
 ### 4.1 `persons`
 
-| Field | Notes |
-|---|---|
-| `id` | Primary key |
-| `name` | Display name |
-| `role` | Participant role |
-| `created_at` | Timestamp |
+| Field        | Notes            |
+| ------------ | ---------------- |
+| `id`         | Primary key      |
+| `name`       | Display name     |
+| `role`       | Participant role |
+| `created_at` | Timestamp        |
 
 ### 4.2 `claims`
 
-| Field | Notes |
-|---|---|
-| `id` | Primary key |
-| `title` | Short title |
-| `description` | Free text |
-| `type` | Enum (below) |
-| `status` | Enum (below) |
-| `priority` | Priority indicator |
-| `created_by` | FK → `persons.id` |
-| `created_at` | Timestamp |
+| Field         | Notes              |
+| ------------- | ------------------ |
+| `id`          | Primary key        |
+| `title`       | Short title        |
+| `description` | Free text          |
+| `type`        | Enum (below)       |
+| `status`      | Enum (below)       |
+| `priority`    | Priority indicator |
+| `created_by`  | FK → `persons.id`  |
+| `created_at`  | Timestamp          |
 
 **Valid claim types:** `observation`, `need`, `opportunity`, `proposal`, `risk`, `decision_request`.
 **Valid statuses:** `open`, `needs_proof`, `under_review`, `verified`, `decided`, `archived`.
 
 ### 4.3 `proofs`
 
-| Field | Notes |
-|---|---|
-| `id` | Primary key |
-| `claim_id` | FK → `claims.id` |
-| `proof_type` | Enum (below) |
-| `uri` | Pointer to artifact (e.g. MinIO/S3 object or external link) |
-| `description` | Free text |
-| `created_by` | FK → `persons.id` |
-| `created_at` | Timestamp |
+| Field         | Notes                                                       |
+| ------------- | ----------------------------------------------------------- |
+| `id`          | Primary key                                                 |
+| `claim_id`    | FK → `claims.id`                                            |
+| `proof_type`  | Enum (below)                                                |
+| `uri`         | Pointer to artifact (e.g. MinIO/S3 object or external link) |
+| `description` | Free text                                                   |
+| `created_by`  | FK → `persons.id`                                           |
+| `created_at`  | Timestamp                                                   |
 
 **Valid proof types:** `image`, `document`, `link`, `observation`, `measurement`, `testimony`,
 `sensor_data`, `other`.
 
 ### 4.4 `decisions`
 
-| Field | Notes |
-|---|---|
-| `id` | Primary key |
-| `claim_id` | FK → `claims.id` |
-| `decision` | The decision taken |
-| `rationale` | Justification |
-| `created_at` | Timestamp |
+| Field        | Notes              |
+| ------------ | ------------------ |
+| `id`         | Primary key        |
+| `claim_id`   | FK → `claims.id`   |
+| `decision`   | The decision taken |
+| `rationale`  | Justification      |
+| `created_at` | Timestamp          |
 
 ### 4.5 `projects`
 
-| Field | Notes |
-|---|---|
-| `id` | Primary key |
-| `title` | Project title |
-| `claim_id` | FK → `claims.id` |
-| `status` | Project status |
-| `created_at` | Timestamp |
+| Field        | Notes            |
+| ------------ | ---------------- |
+| `id`         | Primary key      |
+| `title`      | Project title    |
+| `claim_id`   | FK → `claims.id` |
+| `status`     | Project status   |
+| `created_at` | Timestamp        |
 
 ### 4.6 `events` (coordination ledger)
 
 Every important action generates an event — this table is the append-only coordination ledger.
 
-| Field | Notes |
-|---|---|
-| `id` | Primary key |
-| `event_type` | e.g. `claim.created`, `proof.attached`, `decision.created`, `project.created`, `ai_insight.created`, `status.changed` |
-| `actor_id` | Who/what triggered it |
-| `entity_type` | Affected entity type |
-| `entity_id` | Affected entity id |
-| `payload` | JSON detail |
-| `created_at` | Timestamp |
+| Field         | Notes                                                                                                                 |
+| ------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `id`          | Primary key                                                                                                           |
+| `event_type`  | e.g. `claim.created`, `proof.attached`, `decision.created`, `project.created`, `ai_insight.created`, `status.changed` |
+| `actor_id`    | Who/what triggered it                                                                                                 |
+| `entity_type` | Affected entity type                                                                                                  |
+| `entity_id`   | Affected entity id                                                                                                    |
+| `payload`     | JSON detail                                                                                                           |
+| `created_at`  | Timestamp                                                                                                             |
 
 ### 4.7 `ai_insights`
 
-| Field | Notes |
-|---|---|
-| `id` | Primary key |
-| `entity_type` | Target entity type (e.g. `claim`) |
-| `entity_id` | Target entity id |
-| `insight_type` | Enum (below) |
-| `content` | Insight text |
-| `model_provider` | e.g. `local` / `ollama` |
-| `model_name` | e.g. `llama3.2` |
-| `prompt_version` | Prompt template version |
-| `human_review_status` | Enum (below) |
-| `created_at` | Timestamp |
+| Field                 | Notes                             |
+| --------------------- | --------------------------------- |
+| `id`                  | Primary key                       |
+| `entity_type`         | Target entity type (e.g. `claim`) |
+| `entity_id`           | Target entity id                  |
+| `insight_type`        | Enum (below)                      |
+| `content`             | Insight text                      |
+| `model_provider`      | e.g. `local` / `ollama`           |
+| `model_name`          | e.g. `llama3.2`                   |
+| `prompt_version`      | Prompt template version           |
+| `human_review_status` | Enum (below)                      |
+| `created_at`          | Timestamp                         |
 
 **Valid insight types:** `claim_summary`, `missing_proofs`, `duplicate_detection`,
 `next_action_suggestion`, `coordination_summary`, `decision_support`.
@@ -241,30 +241,30 @@ Every important action generates an event — this table is the append-only coor
 
 ### 5.1 Services (Terraform-provisioned Docker resources)
 
-| Service | Container name | Purpose |
-|---|---|---|
-| `web` | `villageos-web` | User interface (claims, proofs, metrics, export) |
-| `api` | `villageos-api` | Main backend and domain logic |
-| `worker` | `villageos-worker` | AI Steward async worker |
-| `postgres` | `villageos-postgres` | Canonical state store (+ pgvector) |
-| `redis` | `villageos-redis` | Queue for AI jobs |
-| `minio` | `villageos-minio` | Object storage for proof artifacts |
-| `ollama` | `villageos-ollama` | Local LLM inference |
+| Service    | Container name       | Purpose                                          |
+| ---------- | -------------------- | ------------------------------------------------ |
+| `web`      | `villageos-web`      | User interface (claims, proofs, metrics, export) |
+| `api`      | `villageos-api`      | Main backend and domain logic                    |
+| `worker`   | `villageos-worker`   | AI Steward async worker                          |
+| `postgres` | `villageos-postgres` | Canonical state store (+ pgvector)               |
+| `redis`    | `villageos-redis`    | Queue for AI jobs                                |
+| `minio`    | `villageos-minio`    | Object storage for proof artifacts               |
+| `ollama`   | `villageos-ollama`   | Local LLM inference                              |
 
 **Network:** `villageos-network` (single Docker network; services resolve by name).
 **Volumes:** `postgres_data`, `minio_data`, `ollama_models` (persistent).
 
 ### 5.2 Ports
 
-| Service | Host port |
-|---|---|
-| web | 3000 |
-| api | 8080 |
-| postgres | 5432 |
-| redis | 6379 |
-| minio API | 9000 |
-| minio console | 9001 |
-| ollama | 11434 |
+| Service       | Host port |
+| ------------- | --------- |
+| web           | 3000      |
+| api           | 8080      |
+| postgres      | 5432      |
+| redis         | 6379      |
+| minio API     | 9000      |
+| minio console | 9001      |
+| ollama        | 11434     |
 
 ### 5.3 Required Stack (and exclusions)
 
@@ -371,27 +371,27 @@ values (FR-26).
 
 ## 8. API Endpoint Catalog
 
-| Group | Method & Path | Purpose |
-|---|---|---|
-| Health | `GET /health` | Liveness |
-| Health | `GET /ready` | Readiness |
-| Claims | `POST /claims` | Create claim |
-| Claims | `GET /claims` | List claims |
-| Claims | `GET /claims/:id` | Get claim |
-| Claims | `PATCH /claims/:id` | Update claim / status |
-| Proofs | `POST /claims/:id/proofs` | Attach proof |
-| Proofs | `GET /claims/:id/proofs` | List claim proofs |
-| Decisions | `POST /claims/:id/decisions` | Record decision |
-| Decisions | `GET /decisions` | List decisions |
-| Projects | `POST /projects` | Create project |
-| Projects | `GET /projects` | List projects |
-| Projects | `PATCH /projects/:id` | Update project |
-| AI | `GET /claims/:id/ai-insights` | List AI insights |
-| AI | `POST /claims/:id/ai/analyze` | Request AI analysis |
-| Metrics | `GET /metrics` | Aggregate metrics |
-| Metrics | `GET /metrics/coordination` | Coordination metrics |
-| Export | `GET /export/json` | Export JSON |
-| Export | `GET /export/csv` | Export CSV |
+| Group     | Method & Path                 | Purpose               |
+| --------- | ----------------------------- | --------------------- |
+| Health    | `GET /health`                 | Liveness              |
+| Health    | `GET /ready`                  | Readiness             |
+| Claims    | `POST /claims`                | Create claim          |
+| Claims    | `GET /claims`                 | List claims           |
+| Claims    | `GET /claims/:id`             | Get claim             |
+| Claims    | `PATCH /claims/:id`           | Update claim / status |
+| Proofs    | `POST /claims/:id/proofs`     | Attach proof          |
+| Proofs    | `GET /claims/:id/proofs`      | List claim proofs     |
+| Decisions | `POST /claims/:id/decisions`  | Record decision       |
+| Decisions | `GET /decisions`              | List decisions        |
+| Projects  | `POST /projects`              | Create project        |
+| Projects  | `GET /projects`               | List projects         |
+| Projects  | `PATCH /projects/:id`         | Update project        |
+| AI        | `GET /claims/:id/ai-insights` | List AI insights      |
+| AI        | `POST /claims/:id/ai/analyze` | Request AI analysis   |
+| Metrics   | `GET /metrics`                | Aggregate metrics     |
+| Metrics   | `GET /metrics/coordination`   | Coordination metrics  |
+| Export    | `GET /export/json`            | Export JSON           |
+| Export    | `GET /export/csv`             | Export CSV            |
 
 ---
 

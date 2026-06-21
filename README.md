@@ -86,14 +86,14 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md) for detailed diagrams and design decisi
 
 ## System Requirements
 
-| Requirement | Version / Notes |
-|---|---|
-| Docker Engine | Running locally; provides the runtime for all services |
-| Terraform | `>= 1.7.0` (uses the `kreuzwerker/docker` provider `~> 3.0`) |
-| GNU Make | Wraps the Terraform and helper commands |
-| Node.js | 20+ (only needed if running `web`/`api`/`worker` outside containers) |
-| Disk | Enough space for Postgres, MinIO, and Ollama model volumes (~several GB for models) |
-| OS | Linux or macOS (Docker Desktop / Docker Engine) |
+| Requirement   | Version / Notes                                                                     |
+| ------------- | ----------------------------------------------------------------------------------- |
+| Docker Engine | Running locally; provides the runtime for all services                              |
+| Terraform     | `>= 1.7.0` (uses the `kreuzwerker/docker` provider `~> 3.0`)                        |
+| GNU Make      | Wraps the Terraform and helper commands                                             |
+| Node.js       | 20+ (only needed if running `web`/`api`/`worker` outside containers)                |
+| Disk          | Enough space for Postgres, MinIO, and Ollama model volumes (~several GB for models) |
+| OS            | Linux or macOS (Docker Desktop / Docker Engine)                                     |
 
 > **Note:** Ollama models (`llama3.2`, `nomic-embed-text`) are downloaded after provisioning and may
 > require a few GB of disk and bandwidth.
@@ -208,15 +208,15 @@ Persistent volumes retain Postgres, MinIO, and Ollama data across container rest
 
 After `make infra-up`, Terraform outputs the following endpoints:
 
-| Service | URL | Purpose |
-|---|---|---|
-| Web | http://localhost:3000 | Dashboard, claims, metrics, export |
-| API | http://localhost:8080 | REST backend |
-| MinIO Console | http://localhost:9001 | Object storage UI (proof artifacts) |
-| MinIO API (S3) | http://localhost:9000 | S3-compatible endpoint |
-| Ollama | http://localhost:11434 | Local LLM inference |
-| Postgres | localhost:5432 | Canonical state store |
-| Redis | localhost:6379 | AI job queue |
+| Service        | URL                    | Purpose                             |
+| -------------- | ---------------------- | ----------------------------------- |
+| Web            | http://localhost:3000  | Dashboard, claims, metrics, export  |
+| API            | http://localhost:8080  | REST backend                        |
+| MinIO Console  | http://localhost:9001  | Object storage UI (proof artifacts) |
+| MinIO API (S3) | http://localhost:9000  | S3-compatible endpoint              |
+| Ollama         | http://localhost:11434 | Local LLM inference                 |
+| Postgres       | localhost:5432         | Canonical state store               |
+| Redis          | localhost:6379         | AI job queue                        |
 
 ---
 
@@ -284,18 +284,18 @@ curl http://localhost:8080/export/csv  -o data/exports/villageos.csv
 
 ## Make Targets
 
-| Target | Action |
-|---|---|
-| `make infra-init` | `terraform init` |
-| `make infra-plan` | `terraform plan` |
-| `make infra-up` | `terraform apply -auto-approve` (start the cell) |
-| `make infra-down` | `terraform destroy -auto-approve` (stop the cell) |
+| Target             | Action                                             |
+| ------------------ | -------------------------------------------------- |
+| `make infra-init`  | `terraform init`                                   |
+| `make infra-plan`  | `terraform plan`                                   |
+| `make infra-up`    | `terraform apply -auto-approve` (start the cell)   |
+| `make infra-down`  | `terraform destroy -auto-approve` (stop the cell)  |
 | `make pull-models` | Pull `llama3.2` and `nomic-embed-text` into Ollama |
-| `make logs-api` | Follow API container logs |
-| `make logs-worker` | Follow worker container logs |
-| `make logs-web` | Follow web container logs |
-| `make db` | Open `psql` inside the Postgres container |
-| `make test-flow` | Run the end-to-end smoke test |
+| `make logs-api`    | Follow API container logs                          |
+| `make logs-worker` | Follow worker container logs                       |
+| `make logs-web`    | Follow web container logs                          |
+| `make db`          | Open `psql` inside the Postgres container          |
+| `make test-flow`   | Run the end-to-end smoke test                      |
 
 ---
 
@@ -304,18 +304,18 @@ curl http://localhost:8080/export/csv  -o data/exports/villageos.csv
 VillageOS Cell is **cluster-ready by design**. The local Docker resources map cleanly onto
 Kubernetes through a second Terraform module (`infra/terraform/k8s/`):
 
-| Terraform Local Docker | Terraform Kubernetes |
-|---|---|
-| `docker_container.web` | `kubernetes_deployment.web` + `kubernetes_service.web` |
-| `docker_container.api` | `kubernetes_deployment.api` + `kubernetes_service.api` |
-| `docker_container.worker` | `kubernetes_deployment.worker` |
+| Terraform Local Docker      | Terraform Kubernetes                                   |
+| --------------------------- | ------------------------------------------------------ |
+| `docker_container.web`      | `kubernetes_deployment.web` + `kubernetes_service.web` |
+| `docker_container.api`      | `kubernetes_deployment.api` + `kubernetes_service.api` |
+| `docker_container.worker`   | `kubernetes_deployment.worker`                         |
 | `docker_container.postgres` | `kubernetes_stateful_set.postgres` or managed Postgres |
-| `docker_container.redis` | `kubernetes_deployment.redis` or managed Redis |
-| `docker_container.minio` | `kubernetes_stateful_set.minio` or external S3 |
-| `docker_container.ollama` | `kubernetes_deployment.ollama` with PVC |
-| Docker volumes | PersistentVolumeClaims |
-| Docker network | Kubernetes Services |
-| Terraform variables | ConfigMaps and Secrets |
+| `docker_container.redis`    | `kubernetes_deployment.redis` or managed Redis         |
+| `docker_container.minio`    | `kubernetes_stateful_set.minio` or external S3         |
+| `docker_container.ollama`   | `kubernetes_deployment.ollama` with PVC                |
+| Docker volumes              | PersistentVolumeClaims                                 |
+| Docker network              | Kubernetes Services                                    |
+| Terraform variables         | ConfigMaps and Secrets                                 |
 
 The progression is: **Terraform + Docker → Terraform + Kubernetes (k3s/kind/k3d) → Terraform + cloud**.
 See [ARCHITECTURE.md](./ARCHITECTURE.md#scalability--performance) for details.
@@ -337,18 +337,18 @@ specification. Every commit message MUST be structured as:
 
 ### Commit types
 
-| Type | When to use |
-|---|---|
-| `feat` | A new feature (e.g. a new endpoint, screen, or metric) |
-| `fix` | A bug fix |
-| `docs` | Documentation only (README, SPECIFICATION, ARCHITECTURE, PRD…) |
-| `refactor` | Code change that neither fixes a bug nor adds a feature |
-| `perf` | A performance improvement |
-| `test` | Adding or correcting tests |
-| `build` | Build system, Dockerfiles, dependencies |
-| `ci` | CI configuration and scripts |
-| `chore` | Maintenance tasks that don't touch `src` or tests |
-| `revert` | Reverts a previous commit |
+| Type       | When to use                                                    |
+| ---------- | -------------------------------------------------------------- |
+| `feat`     | A new feature (e.g. a new endpoint, screen, or metric)         |
+| `fix`      | A bug fix                                                      |
+| `docs`     | Documentation only (README, SPECIFICATION, ARCHITECTURE, PRD…) |
+| `refactor` | Code change that neither fixes a bug nor adds a feature        |
+| `perf`     | A performance improvement                                      |
+| `test`     | Adding or correcting tests                                     |
+| `build`    | Build system, Dockerfiles, dependencies                        |
+| `ci`       | CI configuration and scripts                                   |
+| `chore`    | Maintenance tasks that don't touch `src` or tests              |
+| `revert`   | Reverts a previous commit                                      |
 
 ### Recommended scopes
 
@@ -382,12 +382,12 @@ semantic versioning (`fix` → PATCH, `feat` → MINOR, `BREAKING CHANGE` → MA
 
 ## Additional Documentation
 
-| Document | Purpose |
-|---|---|
-| [SPECIFICATION.md](./SPECIFICATION.md) | Detailed technical specification (requirements, data model, APIs, flows) |
-| [PRD.md](./PRD.md) | Product Requirements Document (purpose, features, use cases, success metrics) |
-| [ARCHITECTURE.md](./ARCHITECTURE.md) | Architecture overview, diagrams, design patterns, and decisions |
-| [CLAUDE.md](./CLAUDE_VILLAGEOS_CELL_TERRAFORM.md) | Original build brief / agent instructions |
+| Document                                          | Purpose                                                                       |
+| ------------------------------------------------- | ----------------------------------------------------------------------------- |
+| [SPECIFICATION.md](./SPECIFICATION.md)            | Detailed technical specification (requirements, data model, APIs, flows)      |
+| [PRD.md](./PRD.md)                                | Product Requirements Document (purpose, features, use cases, success metrics) |
+| [ARCHITECTURE.md](./ARCHITECTURE.md)              | Architecture overview, diagrams, design patterns, and decisions               |
+| [CLAUDE.md](./CLAUDE_VILLAGEOS_CELL_TERRAFORM.md) | Original build brief / agent instructions                                     |
 
 ---
 

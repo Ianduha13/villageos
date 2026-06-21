@@ -1,0 +1,15 @@
+# gitleaks configuration for VillageOS Cell.
+# Extends the built-in ruleset (do not disable it) and only adds a narrowly
+# scoped allowlist for the detect-secrets baseline's hash fields.
+[extend]
+useDefault = true
+
+# The detect-secrets baseline stores SHA-1 hashes of acknowledged findings, which
+# gitleaks' generic rules otherwise read as high-entropy secrets. Allowlist ONLY
+# lines of the form  "hashed_secret": "<40 hex>"  (the detect-secrets format).
+# A real credential pasted into .secrets.baseline does NOT match this line shape,
+# so it is still caught by both the pre-commit and CI secret scans.
+[[allowlists]]
+description = "detect-secrets baseline hashed_secret fields (not real secrets)"
+regexTarget = "line"
+regexes = ['''"hashed_secret":\s*"[a-f0-9]{40}"''']

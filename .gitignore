@@ -1,16 +1,31 @@
-# Environment & secrets
+# --- Secrets & environment ---
 .env
+.env.*
+!.env.example
 *.tfvars
+!*.tfvars.example
 
-# Terraform
+# --- Terraform state & cache ---
 .terraform/
 .terraform.lock.hcl
 terraform.tfstate
 terraform.tfstate.*
+*.tfplan
+crash.log
 
-# Node
+# --- Node / tooling ---
 node_modules/
+coverage/
+dist/
+build/
+*.log
+.DS_Store
 
-# Exports
-data/exports/*.csv
+# --- Test artifacts ---
+playwright-report/
+test-results/
+
+# --- Exports (data) ---
 data/exports/*.json
+data/exports/*.csv
+!data/exports/.gitkeep

@@ -35,7 +35,7 @@ This is the phase-by-phase engineering plan for building the **VillageOS Cell** 
 
 VillageOS Cell is a **minimal, local-first, cloud-optional, cluster-ready** POC that proves a single thesis:
 
-> *Claims + Proofs + AI Steward can make collective coordination visible, measurable, and actionable.*
+> _Claims + Proofs + AI Steward can make collective coordination visible, measurable, and actionable._
 
 The POC validates **one vertical slice end-to-end**:
 
@@ -45,15 +45,15 @@ Claim → Proof → AI Steward → Metrics → Dashboard → Export
 
 It runs entirely on a laptop, provisioned by **Terraform** (not Docker Compose) so the same declarative model can later migrate to Kubernetes (k3s/kind/k3d) and the cloud. The Cell is composed of **seven services**:
 
-| Layer | Service | Container | Port | Role |
-|---|---|---|---|---|
-| Interface | `web` | `villageos-web` | 3000 | Dashboard, Claims, Metrics, Export UI |
-| Core | `api` | `villageos-api` | 8080 | Domain logic, persistence, events, metrics, export |
-| Coordination Intelligence | `worker` | `villageos-worker` | — | AI Steward async worker |
-| Core | `postgres` (+pgvector) | `villageos-postgres` | 5432 | Canonical state + embeddings |
-| Coordination Intelligence | `redis` | `villageos-redis` | 6379 | AI job queue |
-| Evidence | `minio` | `villageos-minio` | 9000/9001 | S3-compatible proof artifacts |
-| Coordination Intelligence | `ollama` | `villageos-ollama` | 11434 | Local LLM inference |
+| Layer                     | Service                | Container            | Port      | Role                                               |
+| ------------------------- | ---------------------- | -------------------- | --------- | -------------------------------------------------- |
+| Interface                 | `web`                  | `villageos-web`      | 3000      | Dashboard, Claims, Metrics, Export UI              |
+| Core                      | `api`                  | `villageos-api`      | 8080      | Domain logic, persistence, events, metrics, export |
+| Coordination Intelligence | `worker`               | `villageos-worker`   | —         | AI Steward async worker                            |
+| Core                      | `postgres` (+pgvector) | `villageos-postgres` | 5432      | Canonical state + embeddings                       |
+| Coordination Intelligence | `redis`                | `villageos-redis`    | 6379      | AI job queue                                       |
+| Evidence                  | `minio`                | `villageos-minio`    | 9000/9001 | S3-compatible proof artifacts                      |
+| Coordination Intelligence | `ollama`               | `villageos-ollama`   | 11434     | Local LLM inference                                |
 
 ### 1.2 Starting point
 
@@ -67,16 +67,16 @@ This plan is the **single source of truth for how the Cell is built**: the order
 
 ## 2. Executive Summary
 
-| Dimension | Summary |
-|---|---|
-| **Goal** | Ship a working VillageOS Cell POC (`v0.1.0`) that satisfies every acceptance criterion in `PRD.md` and `SPECIFICATION.md`. |
-| **Approach** | 7 sequential sprints (Sprint 0–6), test-first, with mandatory review/security/commit gates per change. |
-| **Duration** | ~12 weeks: **2026-06-22 → 2026-09-13**. |
-| **Team** | One AI-assisted developer; review and security "roles" fulfilled by AI agents plus automated CI gates. |
-| **Tech** | Terraform ≥ 1.7.0 (`kreuzwerker/docker ~> 3.0`), Node.js 20 (Fastify), PostgreSQL 16 + pgvector, Redis 7, MinIO, Ollama (`llama3.2`, `nomic-embed-text`), React/Next.js. |
-| **Quality model** | Test pyramid (unit → integration → contract → IaC → E2E); ≥ 80% coverage on domain logic; **no commit merges unless all tests pass and both AI reviews are clean.** |
-| **Security model** | NIST SSDF backbone; OWASP Top 10 / API Top 10 / **LLM Top 10**; IaC scanning (tfsec/checkov/trivy); secret scanning (gitleaks); SAST/SCA/DAST in CI. |
-| **Versioning** | Conventional Commits 1.0.0 → SemVer, enforced by commitlint, released via release-please. |
+| Dimension          | Summary                                                                                                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Goal**           | Ship a working VillageOS Cell POC (`v0.1.0`) that satisfies every acceptance criterion in `PRD.md` and `SPECIFICATION.md`.                                               |
+| **Approach**       | 7 sequential sprints (Sprint 0–6), test-first, with mandatory review/security/commit gates per change.                                                                   |
+| **Duration**       | ~12 weeks: **2026-06-22 → 2026-09-13**.                                                                                                                                  |
+| **Team**           | One AI-assisted developer; review and security "roles" fulfilled by AI agents plus automated CI gates.                                                                   |
+| **Tech**           | Terraform ≥ 1.7.0 (`kreuzwerker/docker ~> 3.0`), Node.js 20 (Fastify), PostgreSQL 16 + pgvector, Redis 7, MinIO, Ollama (`llama3.2`, `nomic-embed-text`), React/Next.js. |
+| **Quality model**  | Test pyramid (unit → integration → contract → IaC → E2E); ≥ 80% coverage on domain logic; **no commit merges unless all tests pass and both AI reviews are clean.**      |
+| **Security model** | NIST SSDF backbone; OWASP Top 10 / API Top 10 / **LLM Top 10**; IaC scanning (tfsec/checkov/trivy); secret scanning (gitleaks); SAST/SCA/DAST in CI.                     |
+| **Versioning**     | Conventional Commits 1.0.0 → SemVer, enforced by commitlint, released via release-please.                                                                                |
 
 **Seven milestones:** M0 Governance ready · M1 Cell provisions via Terraform · M2 Data layer + claims API · M3 Full API + metrics/CCI-v0 · M4 AI Steward operational · M5 Web UI complete · M6 `v0.1.0` released.
 
@@ -93,7 +93,7 @@ Evidence-based.  Human-in-the-loop.  Metrics-driven.  Research-oriented.
 
 Plus the engineering principles this plan adds:
 
-- **Secure by default** — security controls are written *with* each feature, never bolted on later.
+- **Secure by default** — security controls are written _with_ each feature, never bolted on later.
 - **Test-first** — a failing test exists before the implementation that makes it pass.
 - **Boring technology** — prefer the smallest proven tool; honor the exclusions in `ARCHITECTURE.md` (no Kafka, blockchain, IPFS, service mesh, Istio, Vault, ArgoCD, multi-region, heavy observability).
 - **The AI Steward assists, it never decides** — every AI output is human-reviewable and records its model provenance (`model_provider`, `model_name`, `prompt_version`).
@@ -118,43 +118,43 @@ A unit of work is **Done** only when **all** boxes are checked. This checklist i
 
 ## 4. Team Structure & Resource Allocation
 
-The Cell is built by **one developer working with AI assistance**. The classic engineering roles still exist as *responsibilities* — they are fulfilled by the human, by specialized AI agents, or by automated tooling. The table makes the substitution explicit so that no quality role is silently skipped.
+The Cell is built by **one developer working with AI assistance**. The classic engineering roles still exist as _responsibilities_ — they are fulfilled by the human, by specialized AI agents, or by automated tooling. The table makes the substitution explicit so that no quality role is silently skipped.
 
 ### 4.1 Responsibility (RACI-style) matrix
 
-| Responsibility | Fulfilled by | Mechanism |
-|---|---|---|
-| **Architecture / decisions** | Human dev | ADRs in `docs/adr/`, anchored to `ARCHITECTURE.md` |
-| **Implementation** | Human dev (AI pair) | Feature branches, TDD inner loop |
-| **Code review** | **AI code-reviewer agent** | Reviews each diff against this plan + standards before merge; human adjudicates |
-| **Security review** | **AI security-review agent** | Per-change review for OWASP/API/LLM/IaC issues; gates merge |
-| **QA / test engineering** | Human dev + CI | Test-first authoring; CI runs the full pyramid |
-| **DevOps / IaC** | Human dev | Terraform module + Makefile + CI workflows |
-| **Release management** | Automation | commitlint + release-please cut changelog/tags |
-| **Dependency stewardship** | Automation | Dependabot/Renovate + SCA scans |
+| Responsibility               | Fulfilled by                 | Mechanism                                                                       |
+| ---------------------------- | ---------------------------- | ------------------------------------------------------------------------------- |
+| **Architecture / decisions** | Human dev                    | ADRs in `docs/adr/`, anchored to `ARCHITECTURE.md`                              |
+| **Implementation**           | Human dev (AI pair)          | Feature branches, TDD inner loop                                                |
+| **Code review**              | **AI code-reviewer agent**   | Reviews each diff against this plan + standards before merge; human adjudicates |
+| **Security review**          | **AI security-review agent** | Per-change review for OWASP/API/LLM/IaC issues; gates merge                     |
+| **QA / test engineering**    | Human dev + CI               | Test-first authoring; CI runs the full pyramid                                  |
+| **DevOps / IaC**             | Human dev                    | Terraform module + Makefile + CI workflows                                      |
+| **Release management**       | Automation                   | commitlint + release-please cut changelog/tags                                  |
+| **Dependency stewardship**   | Automation                   | Dependabot/Renovate + SCA scans                                                 |
 
-> **Why this works:** the *gates* (Section 8), not headcount, guarantee quality. A solo developer cannot be their own impartial reviewer, so the AI review agents and CI provide the independent second opinion that a team would otherwise supply. Every gate is automated or agent-driven and therefore enforced consistently.
+> **Why this works:** the _gates_ (Section 8), not headcount, guarantee quality. A solo developer cannot be their own impartial reviewer, so the AI review agents and CI provide the independent second opinion that a team would otherwise supply. Every gate is automated or agent-driven and therefore enforced consistently.
 
 ### 4.2 Skill requirements (for the human in the loop)
 
-| Skill | Used in | Depth |
-|---|---|---|
-| Terraform + `kreuzwerker/docker` provider | Sprint 1 | Core |
-| Docker (networks, volumes, images, healthchecks) | Sprint 1+ | Core |
-| Node.js 20, Fastify, async patterns | Sprints 2–4 | Core |
-| SQL + PostgreSQL 16 + pgvector | Sprints 2–4 | Core |
-| Redis queues / worker patterns | Sprint 4 | Working |
-| LLM integration & prompt safety (Ollama) | Sprint 4 | Working |
-| React / Next.js | Sprint 5 | Core |
-| CI/CD, security tooling (tfsec, Semgrep, ZAP, gitleaks) | Sprint 0+ | Working |
+| Skill                                                   | Used in     | Depth   |
+| ------------------------------------------------------- | ----------- | ------- |
+| Terraform + `kreuzwerker/docker` provider               | Sprint 1    | Core    |
+| Docker (networks, volumes, images, healthchecks)        | Sprint 1+   | Core    |
+| Node.js 20, Fastify, async patterns                     | Sprints 2–4 | Core    |
+| SQL + PostgreSQL 16 + pgvector                          | Sprints 2–4 | Core    |
+| Redis queues / worker patterns                          | Sprint 4    | Working |
+| LLM integration & prompt safety (Ollama)                | Sprint 4    | Working |
+| React / Next.js                                         | Sprint 5    | Core    |
+| CI/CD, security tooling (tfsec, Semgrep, ZAP, gitleaks) | Sprint 0+   | Working |
 
 ### 4.3 AI agents & "superpowers" used as review gates
 
-| Agent / capability | Purpose | When invoked |
-|---|---|---|
-| **Code-reviewer agent** | Reviews diffs against the plan, conventions, and correctness | Before every merge to `main` |
-| **Security-review agent** | OWASP Top 10 / API Top 10 / LLM Top 10 / IaC misconfig / secrets | Before every merge; deep pass each sprint exit |
-| **AI pair (implementation)** | Drafting, refactoring, test generation | Continuously during implementation |
+| Agent / capability           | Purpose                                                          | When invoked                                   |
+| ---------------------------- | ---------------------------------------------------------------- | ---------------------------------------------- |
+| **Code-reviewer agent**      | Reviews diffs against the plan, conventions, and correctness     | Before every merge to `main`                   |
+| **Security-review agent**    | OWASP Top 10 / API Top 10 / LLM Top 10 / IaC misconfig / secrets | Before every merge; deep pass each sprint exit |
+| **AI pair (implementation)** | Drafting, refactoring, test generation                           | Continuously during implementation             |
 
 ---
 
@@ -172,22 +172,22 @@ The Cell is built by **one developer working with AI assistance**. The classic e
 
 ### 5.2 Quality & security toolchain
 
-| Concern | Tool(s) | Stage |
-|---|---|---|
-| Formatting | `prettier` (JS/TS), `terraform fmt` | pre-commit |
-| Linting | `eslint` (+ `eslint-plugin-security`), `tflint` | pre-commit + CI |
-| Unit / integration tests | **Vitest** + **Supertest** + **Testcontainers** | pre-push + CI |
-| Contract tests | JSON Schema / Zod validation against `SPECIFICATION.md` §8 | CI |
-| IaC security | **tfsec**, **checkov**, **trivy config** | CI (Sprint 1+) |
-| Container/image scan | **trivy image** | CI |
-| Secret scanning | **gitleaks** (+ `detect-secrets` baseline) | pre-commit + CI |
-| SAST | **Semgrep** + **CodeQL** | CI |
-| SCA / dependencies | `npm audit`, **OSV-Scanner**, Dependabot/Renovate | CI + scheduled |
-| DAST | **OWASP ZAP** (baseline scan vs. running `api`) | CI (Sprint 5–6) |
-| SBOM | **Syft** → CycloneDX | Release |
-| Commit lint | **commitlint** (`@commitlint/config-conventional`) | pre-commit (msg) + CI |
-| E2E | **Playwright** + `scripts/test-flow.sh` | Sprint 5–6 + CI |
-| Coverage | Vitest coverage (c8), threshold-gated | CI |
+| Concern                  | Tool(s)                                                    | Stage                 |
+| ------------------------ | ---------------------------------------------------------- | --------------------- |
+| Formatting               | `prettier` (JS/TS), `terraform fmt`                        | pre-commit            |
+| Linting                  | `eslint` (+ `eslint-plugin-security`), `tflint`            | pre-commit + CI       |
+| Unit / integration tests | **Vitest** + **Supertest** + **Testcontainers**            | pre-push + CI         |
+| Contract tests           | JSON Schema / Zod validation against `SPECIFICATION.md` §8 | CI                    |
+| IaC security             | **tfsec**, **checkov**, **trivy config**                   | CI (Sprint 1+)        |
+| Container/image scan     | **trivy image**                                            | CI                    |
+| Secret scanning          | **gitleaks** (+ `detect-secrets` baseline)                 | pre-commit + CI       |
+| SAST                     | **Semgrep** + **CodeQL**                                   | CI                    |
+| SCA / dependencies       | `npm audit`, **OSV-Scanner**, Dependabot/Renovate          | CI + scheduled        |
+| DAST                     | **OWASP ZAP** (baseline scan vs. running `api`)            | CI (Sprint 5–6)       |
+| SBOM                     | **Syft** → CycloneDX                                       | Release               |
+| Commit lint              | **commitlint** (`@commitlint/config-conventional`)         | pre-commit (msg) + CI |
+| E2E                      | **Playwright** + `scripts/test-flow.sh`                    | Sprint 5–6 + CI       |
+| Coverage                 | Vitest coverage (c8), threshold-gated                      | CI                    |
 
 ### 5.3 Repository conventions
 
@@ -203,28 +203,28 @@ Security is **not a phase** — it is a property maintained continuously. The ba
 
 ### 6.1 Standards-to-phase matrix
 
-| Standard / practice | Where it applies | Concrete controls |
-|---|---|---|
-| **NIST SSDF (SP 800-218)** | All phases | Governance, secure defaults, toolchain, provenance |
-| **OWASP Top 10 (2021)** | API (S2–S3), Web (S5) | Injection, broken access control, security misconfig, SSRF |
-| **OWASP API Security Top 10** | API (S2–S4) | Object-level authz, mass assignment, resource limits |
-| **OWASP Top 10 for LLM Applications** | AI Steward (S4) | LLM01 prompt injection, LLM02 insecure output handling, LLM06 sensitive-info disclosure, model provenance |
-| **CIS Docker Benchmark** | IaC (S1) | Non-root containers, no privileged, pinned image digests, healthchecks, read-only FS where possible |
-| **CIS PostgreSQL Benchmark** | Data (S2) | Least-privilege DB role, no default creds, restricted network exposure |
-| **12-Factor config** | All | Config via env/`tfvars`; only `*.example` committed |
-| **Supply-chain (SLSA-aware)** | All | Lockfiles, pinned providers/images, SBOM, dependency scanning |
+| Standard / practice                   | Where it applies      | Concrete controls                                                                                         |
+| ------------------------------------- | --------------------- | --------------------------------------------------------------------------------------------------------- |
+| **NIST SSDF (SP 800-218)**            | All phases            | Governance, secure defaults, toolchain, provenance                                                        |
+| **OWASP Top 10 (2021)**               | API (S2–S3), Web (S5) | Injection, broken access control, security misconfig, SSRF                                                |
+| **OWASP API Security Top 10**         | API (S2–S4)           | Object-level authz, mass assignment, resource limits                                                      |
+| **OWASP Top 10 for LLM Applications** | AI Steward (S4)       | LLM01 prompt injection, LLM02 insecure output handling, LLM06 sensitive-info disclosure, model provenance |
+| **CIS Docker Benchmark**              | IaC (S1)              | Non-root containers, no privileged, pinned image digests, healthchecks, read-only FS where possible       |
+| **CIS PostgreSQL Benchmark**          | Data (S2)             | Least-privilege DB role, no default creds, restricted network exposure                                    |
+| **12-Factor config**                  | All                   | Config via env/`tfvars`; only `*.example` committed                                                       |
+| **Supply-chain (SLSA-aware)**         | All                   | Lockfiles, pinned providers/images, SBOM, dependency scanning                                             |
 
 ### 6.2 Lightweight threat model (POC scope)
 
-| Asset | Threat | Control |
-|---|---|---|
-| Secrets (`.env`, `*.tfvars`, TF state) | Accidental commit / leakage | `.gitignore` + gitleaks pre-commit + CI; only `*.example` tracked |
-| `claims`/`proofs` (untrusted text & files) | SQL injection, stored XSS | Parameterized queries, output encoding in `web`, input validation (Zod) |
-| AI Steward prompts | **Prompt injection** from claim/proof text | Treat claim text as untrusted data, not instructions; system-prompt isolation; output is advisory + human-reviewed; never execute model output |
-| Ollama endpoint | Exposure beyond localhost | Bind to internal network only; never publish externally |
-| MinIO | Unauthenticated access | Credentials required; console not exposed publicly; bucket not public |
-| Proof artifacts | Malicious uploads | Type/size validation; store by `uri`; no server-side execution |
-| Events ledger | Tampering | Append-only by convention; writes only via `api`/`worker` |
+| Asset                                      | Threat                                     | Control                                                                                                                                        |
+| ------------------------------------------ | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Secrets (`.env`, `*.tfvars`, TF state)     | Accidental commit / leakage                | `.gitignore` + gitleaks pre-commit + CI; only `*.example` tracked                                                                              |
+| `claims`/`proofs` (untrusted text & files) | SQL injection, stored XSS                  | Parameterized queries, output encoding in `web`, input validation (Zod)                                                                        |
+| AI Steward prompts                         | **Prompt injection** from claim/proof text | Treat claim text as untrusted data, not instructions; system-prompt isolation; output is advisory + human-reviewed; never execute model output |
+| Ollama endpoint                            | Exposure beyond localhost                  | Bind to internal network only; never publish externally                                                                                        |
+| MinIO                                      | Unauthenticated access                     | Credentials required; console not exposed publicly; bucket not public                                                                          |
+| Proof artifacts                            | Malicious uploads                          | Type/size validation; store by `uri`; no server-side execution                                                                                 |
+| Events ledger                              | Tampering                                  | Append-only by convention; writes only via `api`/`worker`                                                                                      |
 
 ### 6.3 Secrets management (non-negotiable)
 
@@ -266,13 +266,13 @@ Testing is embedded into **every** phase via a strict test-first loop. No phase 
 
 ### 7.2 Layer responsibilities
 
-| Layer | Scope | Tooling | Gate |
-|---|---|---|---|
-| **Unit** | Pure domain logic: claim lifecycle, **CCI-v0 submetric math & null-handling**, event construction, inference-adapter contract (Ollama mocked) | Vitest | pre-push + CI; ≥ 80% on domain modules |
-| **Integration** | Real Postgres/Redis/MinIO via **Testcontainers**; API↔DB, worker↔queue, artifact upload | Vitest + Testcontainers | CI (per PR) |
-| **Contract** | Each of the 19 endpoints matches `SPECIFICATION.md` §8 request/response shapes | Vitest + JSON Schema/Zod | CI |
-| **IaC** | `terraform validate`, `tflint`, `tfsec`, `checkov`; optional **Terratest** apply→assert→destroy | Terraform CLI + scanners | CI (Sprint 1+) |
-| **E2E** | Full slice through the **UI** and via **HTTP**: create claim → attach proof → AI insight appears → metrics update → export | **Playwright** + `scripts/test-flow.sh` | Sprint 5–6 + nightly CI |
+| Layer           | Scope                                                                                                                                         | Tooling                                 | Gate                                   |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | -------------------------------------- |
+| **Unit**        | Pure domain logic: claim lifecycle, **CCI-v0 submetric math & null-handling**, event construction, inference-adapter contract (Ollama mocked) | Vitest                                  | pre-push + CI; ≥ 80% on domain modules |
+| **Integration** | Real Postgres/Redis/MinIO via **Testcontainers**; API↔DB, worker↔queue, artifact upload                                                       | Vitest + Testcontainers                 | CI (per PR)                            |
+| **Contract**    | Each of the 19 endpoints matches `SPECIFICATION.md` §8 request/response shapes                                                                | Vitest + JSON Schema/Zod                | CI                                     |
+| **IaC**         | `terraform validate`, `tflint`, `tfsec`, `checkov`; optional **Terratest** apply→assert→destroy                                               | Terraform CLI + scanners                | CI (Sprint 1+)                         |
+| **E2E**         | Full slice through the **UI** and via **HTTP**: create claim → attach proof → AI insight appears → metrics update → export                    | **Playwright** + `scripts/test-flow.sh` | Sprint 5–6 + nightly CI                |
 
 ### 7.3 Per-phase embedding (unit + E2E from inception)
 
@@ -294,7 +294,7 @@ Every sprint applies this inner loop, so unit and E2E coverage grow with the cod
 
 ## 8. Quality Gates: Code Review, Security Review & Commit Policy
 
-This is the enforcement core of the plan. **No code reaches `main` without passing every gate below, in order.** Tests must pass *before* code can be committed and again *before* it can merge.
+This is the enforcement core of the plan. **No code reaches `main` without passing every gate below, in order.** Tests must pass _before_ code can be committed and again _before_ it can merge.
 
 ### 8.1 The gate sequence (runs for every change)
 
@@ -351,17 +351,17 @@ This is the enforcement core of the plan. **No code reaches `main` without passi
 
 ### 8.3 What blocks a merge
 
-| Finding | Action |
-|---|---|
-| Any failing test | **Block.** Fix before merge. |
-| Coverage below threshold on touched files | **Block.** Add tests. |
-| gitleaks / secret detected | **Block.** Purge and rotate. |
-| Semgrep/CodeQL High or Critical | **Block.** Remediate. |
-| tfsec/checkov High or Critical | **Block.** Remediate or document a justified `#nosec`/skip with rationale. |
-| SCA High/Critical with a fix available | **Block.** Upgrade. |
-| Security-review agent High/Critical | **Block.** Fix or formal risk-accept (rare, written). |
-| Code-review agent correctness finding | **Block** until resolved/dismissed-with-reason. |
-| Invalid Conventional Commit | **Block** at commitlint. |
+| Finding                                   | Action                                                                     |
+| ----------------------------------------- | -------------------------------------------------------------------------- |
+| Any failing test                          | **Block.** Fix before merge.                                               |
+| Coverage below threshold on touched files | **Block.** Add tests.                                                      |
+| gitleaks / secret detected                | **Block.** Purge and rotate.                                               |
+| Semgrep/CodeQL High or Critical           | **Block.** Remediate.                                                      |
+| tfsec/checkov High or Critical            | **Block.** Remediate or document a justified `#nosec`/skip with rationale. |
+| SCA High/Critical with a fix available    | **Block.** Upgrade.                                                        |
+| Security-review agent High/Critical       | **Block.** Fix or formal risk-accept (rare, written).                      |
+| Code-review agent correctness finding     | **Block** until resolved/dismissed-with-reason.                            |
+| Invalid Conventional Commit               | **Block** at commitlint.                                                   |
 
 ---
 
@@ -387,10 +387,10 @@ The project follows **[Conventional Commits 1.0.0](https://www.conventionalcommi
 
 ### 9.3 SemVer mapping
 
-| Commit | Version bump |
-|---|---|
-| `fix:` | PATCH (`0.0.x`) |
-| `feat:` | MINOR (`0.x.0`) |
+| Commit                               | Version bump    |
+| ------------------------------------ | --------------- |
+| `fix:`                               | PATCH (`0.0.x`) |
+| `feat:`                              | MINOR (`0.x.0`) |
 | `feat!:` / `BREAKING CHANGE:` footer | MAJOR (`x.0.0`) |
 
 During the POC the project stays in `0.y.z`; the POC ships as **`v0.1.0`** at Sprint 6.
@@ -430,11 +430,12 @@ Every sprint below runs the **same inner loop** (Section 7.3) and exits only thr
 
 ---
 
-### Sprint 0 — Foundation & Governance · *Jun 22 – Jun 28, 2026*
+### Sprint 0 — Foundation & Governance · _Jun 22 – Jun 28, 2026_
 
 **Goal:** Make the repository safe and self-enforcing before any feature code exists. Stand up the gates so that every later commit is automatically governed.
 
 **Deliverables**
+
 - Hardened `.gitignore` (secrets, state, exports, `node_modules`).
 - `.env.example` and (placeholder) `infra/terraform/local-docker/terraform.tfvars.example`.
 - **Husky + lint-staged** pre-commit/pre-push/commit-msg hooks.
@@ -455,11 +456,12 @@ Every sprint below runs the **same inner loop** (Section 7.3) and exits only thr
 
 ---
 
-### Sprint 1 — Terraform IaC (local-docker) · *Jun 29 – Jul 12, 2026*
+### Sprint 1 — Terraform IaC (local-docker) · _Jun 29 – Jul 12, 2026_
 
 **Goal:** Provision the entire seven-service Cell reproducibly with Terraform (NFR-1, NFR-2) — the technical proof point of the POC.
 
 **Deliverables**
+
 - `infra/terraform/local-docker/`: `versions.tf`, `providers.tf`, `variables.tf`, `main.tf` (network `villageos-network`; volumes `postgres_data`, `minio_data`, `ollama_models`; images; 7 containers with deterministic `villageos-*` names, restart policies, healthchecks), `outputs.tf` (`web_url`, `api_url`, `minio_console_url`, `ollama_url`), `terraform.tfvars.example`.
 - Root `Makefile` (`infra-init/plan/up/down`, `pull-models`, `logs-*`, `db`, `test-flow`).
 - `scripts/pull-models.sh`, `scripts/db.sh`, and a first `scripts/test-flow.sh` stub.
@@ -476,11 +478,12 @@ Every sprint below runs the **same inner loop** (Section 7.3) and exits only thr
 
 ---
 
-### Sprint 2 — Data Layer + API Core · *Jul 13 – Jul 26, 2026*
+### Sprint 2 — Data Layer + API Core · _Jul 13 – Jul 26, 2026_
 
 **Goal:** Stand up the canonical schema and the first slice of the API: health, claims, and the events ledger (FR-1…FR-5, FR-28…FR-29).
 
 **Deliverables**
+
 - `infra/sql/001_init.sql`: tables `persons`, `claims`, `proofs`, `decisions`, `projects`, `events`, `ai_insights` (+ pgvector extension), with the type/status enums from `SPECIFICATION.md`.
 - `apps/api` Fastify scaffold + Dockerfile; `GET /health`, `GET /ready`.
 - Claims: `POST /claims`, `GET /claims`, `GET /claims/:id`, `PATCH /claims/:id`.
@@ -499,11 +502,12 @@ Every sprint below runs the **same inner loop** (Section 7.3) and exits only thr
 
 ---
 
-### Sprint 3 — API: Proofs, Decisions, Projects, Metrics & Export · *Jul 27 – Aug 9, 2026*
+### Sprint 3 — API: Proofs, Decisions, Projects, Metrics & Export · _Jul 27 – Aug 9, 2026_
 
 **Goal:** Complete the API surface — evidence, governance objects, the metrics framework with **CCI-v0**, and dataset export (FR-6…FR-16, FR-24…FR-27).
 
 **Deliverables**
+
 - Proofs: `POST /claims/:id/proofs` (artifact → MinIO, row references by `uri`), `GET /claims/:id/proofs`; `proof.attached` event.
 - Decisions: `POST /claims/:id/decisions`, `GET /decisions`; `decision.created` event.
 - Projects: `POST /projects`, `GET /projects`, `PATCH /projects/:id`; `project.created` event.
@@ -522,11 +526,12 @@ Every sprint below runs the **same inner loop** (Section 7.3) and exits only thr
 
 ---
 
-### Sprint 4 — AI Steward Worker · *Aug 10 – Aug 23, 2026*
+### Sprint 4 — AI Steward Worker · _Aug 10 – Aug 23, 2026_
 
 **Goal:** Deliver the asynchronous, human-in-the-loop AI Steward (FR-17…FR-23) — the coordination-intelligence core.
 
 **Deliverables**
+
 - `apps/worker` + Dockerfile; Redis consumer; `api` enqueues jobs on claim creation and on `POST /claims/:id/ai/analyze`.
 - **Inference adapter** (NFR-9) abstracting Ollama (chat + embeddings), swappable for llama.cpp/vLLM/OpenAI-compatible.
 - Worker persists `ai_insights` with `model_provider`, `model_name`, `prompt_version`, `human_review_status=pending`; writes `ai_insight.created` events.
@@ -537,7 +542,7 @@ Every sprint below runs the **same inner loop** (Section 7.3) and exits only thr
 
 **Embedded tests:** unit (inference adapter with **Ollama mocked**, prompt-version recording, the **"worker cannot write a decision" invariant** for FR-22); integration (Redis enqueue→consume, end-to-end insight persisted with provenance); **LLM-security tests** — a claim containing injected instructions does not alter system behavior (LLM01) and model output is never executed (LLM02). Maps to **AC-A3**.
 
-**Security focus:** **OWASP LLM Top 10** — prompt injection isolation, insecure-output-handling, sensitive-info disclosure; provenance + human-review enforcement; Ollama bound to the internal network only. **FR-22 ("the AI never decides") is enforced architecturally, not just by convention:** the worker has *no code path and no DB grant* to write the `decisions` table — it may only insert into `ai_insights`/`events`. Decisions are created exclusively through the human-driven `POST /claims/:id/decisions` endpoint. This invariant is asserted by an automated test (the worker's DB role is denied `INSERT` on `decisions`).
+**Security focus:** **OWASP LLM Top 10** — prompt injection isolation, insecure-output-handling, sensitive-info disclosure; provenance + human-review enforcement; Ollama bound to the internal network only. **FR-22 ("the AI never decides") is enforced architecturally, not just by convention:** the worker has _no code path and no DB grant_ to write the `decisions` table — it may only insert into `ai_insights`/`events`. Decisions are created exclusively through the human-driven `POST /claims/:id/decisions` endpoint. This invariant is asserted by an automated test (the worker's DB role is denied `INSERT` on `decisions`).
 
 **Exit criteria:** creating a claim enqueues a job; the worker consumes it, calls Ollama, and saves an `ai_insight` with provenance and an `ai_insight.created` event; insights are human-reviewable; the AI never writes a decision. **M4 reached.**
 
@@ -545,11 +550,12 @@ Every sprint below runs the **same inner loop** (Section 7.3) and exits only thr
 
 ---
 
-### Sprint 5 — Web UI · *Aug 24 – Sep 6, 2026*
+### Sprint 5 — Web UI · _Aug 24 – Sep 6, 2026_
 
 **Goal:** Build the minimal but complete user interface (FR-30…FR-32): Dashboard, Claims, Claim Detail, Metrics, Export.
 
 **Deliverables**
+
 - `apps/web` (React/Next.js) + Dockerfile.
 - **Dashboard** (metric cards + CCI-v0), **Claims** list/create, **Claim Detail** (title, description, status, proofs, decisions, AI insights, event history), **Metrics** screen, **Export** (JSON/CSV) actions.
 - Output encoding everywhere claim/proof text is rendered.
@@ -566,11 +572,12 @@ Every sprint below runs the **same inner loop** (Section 7.3) and exits only thr
 
 ---
 
-### Sprint 6 — E2E Integration, Hardening & Release · *Sep 7 – Sep 13, 2026*
+### Sprint 6 — E2E Integration, Hardening & Release · _Sep 7 – Sep 13, 2026_
 
 **Goal:** Prove the entire vertical slice on a freshly provisioned Cell, complete the security hardening pass, and ship `v0.1.0`.
 
 **Deliverables**
+
 - Full `scripts/test-flow.sh` (curl-based smoke) + comprehensive **Playwright E2E** asserting `Claim → Proof → AI Steward → Metrics → Dashboard → Export`.
 - Restart/persistence E2E (no data loss across container restart — AC-A7).
 - Deep **AI security-review** pass + **OWASP ZAP DAST** baseline against the running `api`.
@@ -592,15 +599,15 @@ Every sprint below runs the **same inner loop** (Section 7.3) and exits only thr
 
 ### 11.1 Schedule (anchored to a 2026-06-22 Monday start)
 
-| Sprint | Window (2026) | Length | Milestone | Deliverable signal |
-|---|---|---|---|---|
-| 0 — Foundation & Governance | Jun 22 – Jun 28 | 1 wk | **M0** Governance ready | Gates block bad commits/secrets |
-| 1 — Terraform IaC | Jun 29 – Jul 12 | 2 wks | **M1** Cell provisions | `make infra-up` runs 7 containers; AC-T1–T6 |
-| 2 — Data + API core | Jul 13 – Jul 26 | 2 wks | **M2** Claims API live | Claim persisted + event; AC-A1–A2 |
-| 3 — API complete + metrics | Jul 27 – Aug 9 | 2 wks | **M3** Metrics/CCI-v0 + export | AC-A4–A6 |
-| 4 — AI Steward Worker | Aug 10 – Aug 23 | 2 wks | **M4** AI Steward live | AC-A3; provenance + human review |
-| 5 — Web UI | Aug 24 – Sep 6 | 2 wks | **M5** UI complete | Dashboard + E2E per screen |
-| 6 — E2E, Hardening & Release | Sep 7 – Sep 13 | 1 wk | **M6** `v0.1.0` shipped | All AC pass; tag cut |
+| Sprint                       | Window (2026)   | Length | Milestone                      | Deliverable signal                          |
+| ---------------------------- | --------------- | ------ | ------------------------------ | ------------------------------------------- |
+| 0 — Foundation & Governance  | Jun 22 – Jun 28 | 1 wk   | **M0** Governance ready        | Gates block bad commits/secrets             |
+| 1 — Terraform IaC            | Jun 29 – Jul 12 | 2 wks  | **M1** Cell provisions         | `make infra-up` runs 7 containers; AC-T1–T6 |
+| 2 — Data + API core          | Jul 13 – Jul 26 | 2 wks  | **M2** Claims API live         | Claim persisted + event; AC-A1–A2           |
+| 3 — API complete + metrics   | Jul 27 – Aug 9  | 2 wks  | **M3** Metrics/CCI-v0 + export | AC-A4–A6                                    |
+| 4 — AI Steward Worker        | Aug 10 – Aug 23 | 2 wks  | **M4** AI Steward live         | AC-A3; provenance + human review            |
+| 5 — Web UI                   | Aug 24 – Sep 6  | 2 wks  | **M5** UI complete             | Dashboard + E2E per screen                  |
+| 6 — E2E, Hardening & Release | Sep 7 – Sep 13  | 1 wk   | **M6** `v0.1.0` shipped        | All AC pass; tag cut                        |
 
 **Total: ~12 weeks · POC delivered by 2026-09-13.**
 
@@ -622,19 +629,19 @@ S0 ─▶ S1 ─▶ S2 ─┬─▶ S3 ─┐
 
 Probability (P) and Impact (I) are rated Low/Med/High. **Score = P × I** (High×High = top priority).
 
-| ID | Risk | P | I | Score | Mitigation | Trigger / early signal |
-|---|---|---|---|---|---|---|
-| R1 | **Prompt injection** via untrusted claim/proof text manipulates the Steward | Med | High | High | Treat claim text as data, not instructions; system-prompt isolation; output advisory + human-reviewed; LLM01 tests in S4 | Injection test fails; unexpected model behavior |
-| R2 | **Secret leakage** (`.env`/`*.tfvars`/state committed) | Med | High | High | gitleaks pre-commit + CI; `.gitignore`; only `*.example` tracked; rotate on incident | gitleaks hit; secret in diff |
-| R3 | **Ollama model size / hardware latency** slows or blocks the slice | High | Med | High | Async queue decouples inference from API; pin small models (`llama3.2`); document disk/bandwidth needs; timeouts + retries | Long p95; model pull failures |
-| R4 | **Solo-dev bus factor** — single point of knowledge/availability | High | Med | High | Plan + ADRs + tests as living docs; AI review agents as second opinion; everything in version control | Work stalls; undocumented decisions |
-| R5 | **Terraform docker-provider volume/persistence quirks** | Med | Med | Med | Terratest persistence check; explicit named volumes; AC-T4 restart test | Data lost on restart; apply drift |
-| R6 | **pgvector / embedding complexity** for duplicate detection | Med | Med | Med | Keep duplicate-detection minimal; pgvector in primary DB at POC scale; fall back to non-vector heuristic if needed | Slow similarity queries; setup friction |
-| R7 | **Redis queue durability / worker races** | Med | Med | Med | Idempotent job handling; at-least-once semantics + dedupe by job id; accept modest durability at POC | Duplicate insights; lost jobs |
-| R8 | **`time_to_decision` metric data availability** (no decisions yet) | High | Low | Med | Null-safe metrics (FR-26); CCI-v0 computed from available submetrics; seed sample data in test-flow | Metric returns null unexpectedly |
-| R9 | **Scope creep** beyond the POC vertical slice | Med | Med | Med | Honor `ARCHITECTURE.md` exclusions; defer to roadmap P1–P3; DoD ties work to FR/AC | Work not mapped to an AC/FR |
-| R10 | **Unproven Docker→k8s mapping** assumed but not validated | Low | Med | Low | Keep mapping design-only for POC (per spec); reuse variables as ConfigMaps/Secrets later | k8s assumptions contradicted |
-| R11 | **IaC/SCA scanner noise** stalls delivery | Med | Low | Low | Triage High/Critical only as blockers; baseline + documented skips with rationale | Pipeline red on low-severity items |
+| ID  | Risk                                                                        | P    | I    | Score | Mitigation                                                                                                                 | Trigger / early signal                          |
+| --- | --------------------------------------------------------------------------- | ---- | ---- | ----- | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| R1  | **Prompt injection** via untrusted claim/proof text manipulates the Steward | Med  | High | High  | Treat claim text as data, not instructions; system-prompt isolation; output advisory + human-reviewed; LLM01 tests in S4   | Injection test fails; unexpected model behavior |
+| R2  | **Secret leakage** (`.env`/`*.tfvars`/state committed)                      | Med  | High | High  | gitleaks pre-commit + CI; `.gitignore`; only `*.example` tracked; rotate on incident                                       | gitleaks hit; secret in diff                    |
+| R3  | **Ollama model size / hardware latency** slows or blocks the slice          | High | Med  | High  | Async queue decouples inference from API; pin small models (`llama3.2`); document disk/bandwidth needs; timeouts + retries | Long p95; model pull failures                   |
+| R4  | **Solo-dev bus factor** — single point of knowledge/availability            | High | Med  | High  | Plan + ADRs + tests as living docs; AI review agents as second opinion; everything in version control                      | Work stalls; undocumented decisions             |
+| R5  | **Terraform docker-provider volume/persistence quirks**                     | Med  | Med  | Med   | Terratest persistence check; explicit named volumes; AC-T4 restart test                                                    | Data lost on restart; apply drift               |
+| R6  | **pgvector / embedding complexity** for duplicate detection                 | Med  | Med  | Med   | Keep duplicate-detection minimal; pgvector in primary DB at POC scale; fall back to non-vector heuristic if needed         | Slow similarity queries; setup friction         |
+| R7  | **Redis queue durability / worker races**                                   | Med  | Med  | Med   | Idempotent job handling; at-least-once semantics + dedupe by job id; accept modest durability at POC                       | Duplicate insights; lost jobs                   |
+| R8  | **`time_to_decision` metric data availability** (no decisions yet)          | High | Low  | Med   | Null-safe metrics (FR-26); CCI-v0 computed from available submetrics; seed sample data in test-flow                        | Metric returns null unexpectedly                |
+| R9  | **Scope creep** beyond the POC vertical slice                               | Med  | Med  | Med   | Honor `ARCHITECTURE.md` exclusions; defer to roadmap P1–P3; DoD ties work to FR/AC                                         | Work not mapped to an AC/FR                     |
+| R10 | **Unproven Docker→k8s mapping** assumed but not validated                   | Low  | Med  | Low   | Keep mapping design-only for POC (per spec); reuse variables as ConfigMaps/Secrets later                                   | k8s assumptions contradicted                    |
+| R11 | **IaC/SCA scanner noise** stalls delivery                                   | Med  | Low  | Low   | Triage High/Critical only as blockers; baseline + documented skips with rationale                                          | Pipeline red on low-severity items              |
 
 ---
 
@@ -642,27 +649,27 @@ Probability (P) and Impact (I) are rated Low/Med/High. **Score = P × I** (High�
 
 ### 13.1 Product KPIs (from `PRD.md` §8)
 
-| Metric | Success signal |
-|---|---|
-| `proof_to_claim_ratio` | > 0 — claims are backed by evidence |
-| `verified_claim_coverage` | increasing — claims reach `verified` |
-| `ai_insight_count` | > 0 — Steward produces reviewable insights |
-| `decision_count` / `project_count` | > 0 — coordination yields outcomes |
-| `time_to_decision_avg_minutes` | computable, trending down |
+| Metric                                    | Success signal                                               |
+| ----------------------------------------- | ------------------------------------------------------------ |
+| `proof_to_claim_ratio`                    | > 0 — claims are backed by evidence                          |
+| `verified_claim_coverage`                 | increasing — claims reach `verified`                         |
+| `ai_insight_count`                        | > 0 — Steward produces reviewable insights                   |
+| `decision_count` / `project_count`        | > 0 — coordination yields outcomes                           |
+| `time_to_decision_avg_minutes`            | computable, trending down                                    |
 | `coordination_capacity_index_v0` (CCI-v0) | computable from available submetrics; usable research signal |
 
 **Qualitative demonstration success:** a fresh user clones and, in one session, runs `clone → tfvars → infra-init → infra-up → pull-models → create claims → attach proofs → AI insights → metrics → export → infra-down`.
 
 ### 13.2 Engineering KPIs
 
-| KPI | Target | Source |
-|---|---|---|
-| Domain-logic test coverage | ≥ 80% (CCI-v0 ≥ 95%) | Vitest coverage report |
-| CI pass rate on `main` | 100% (always green) | CI dashboard |
-| Open High/Critical security findings | 0 at each sprint exit | Semgrep/CodeQL/tfsec/ZAP (SARIF) |
-| Commit-convention compliance | 100% | commitlint |
-| Acceptance-criteria pass rate | 100% by M6 | AC-T/AC-A automated checks |
-| Lead time / deploy frequency of the Cell | Tracked (DORA-style) | PR + release metadata |
+| KPI                                      | Target                | Source                           |
+| ---------------------------------------- | --------------------- | -------------------------------- |
+| Domain-logic test coverage               | ≥ 80% (CCI-v0 ≥ 95%)  | Vitest coverage report           |
+| CI pass rate on `main`                   | 100% (always green)   | CI dashboard                     |
+| Open High/Critical security findings     | 0 at each sprint exit | Semgrep/CodeQL/tfsec/ZAP (SARIF) |
+| Commit-convention compliance             | 100%                  | commitlint                       |
+| Acceptance-criteria pass rate            | 100% by M6            | AC-T/AC-A automated checks       |
+| Lead time / deploy frequency of the Cell | Tracked (DORA-style)  | PR + release metadata            |
 
 ### 13.3 Monitoring & progress tracking
 
@@ -679,26 +686,26 @@ Each criterion from `PRD.md`/`SPECIFICATION.md` is owned by a sprint and verifie
 
 ### 14.1 Infrastructure (Terraform)
 
-| AC | Criterion | Sprint | Verified by |
-|---|---|---|---|
-| AC-T1 | `terraform init/plan/apply/destroy` succeed | S1 | IaC CI + Terratest |
-| AC-T2 | `apply` starts 7 containers with `villageos-*` names | S1 | Container-name assertion |
-| AC-T3 | `villageos-network` + 3 volumes created | S1 | Terratest / docker inspect |
-| AC-T4 | Postgres/MinIO/Ollama data persists across restart | S1 (re-verified S6) | Restart persistence test |
-| AC-T5 | Terraform outputs web/api/minio/ollama URLs | S1 | Output assertion |
-| AC-T6 | `destroy` removes containers/network; volume behavior documented | S1 | Destroy test + docs |
+| AC    | Criterion                                                        | Sprint              | Verified by                |
+| ----- | ---------------------------------------------------------------- | ------------------- | -------------------------- |
+| AC-T1 | `terraform init/plan/apply/destroy` succeed                      | S1                  | IaC CI + Terratest         |
+| AC-T2 | `apply` starts 7 containers with `villageos-*` names             | S1                  | Container-name assertion   |
+| AC-T3 | `villageos-network` + 3 volumes created                          | S1                  | Terratest / docker inspect |
+| AC-T4 | Postgres/MinIO/Ollama data persists across restart               | S1 (re-verified S6) | Restart persistence test   |
+| AC-T5 | Terraform outputs web/api/minio/ollama URLs                      | S1                  | Output assertion           |
+| AC-T6 | `destroy` removes containers/network; volume behavior documented | S1                  | Destroy test + docs        |
 
 ### 14.2 Application
 
-| AC | Criterion | Sprint | Verified by |
-|---|---|---|---|
-| AC-A1 | `/health` returns ok | S2 | Contract/integration test |
-| AC-A2 | Create claim → persisted + `claim.created` event | S2 | Integration test |
-| AC-A3 | Worker consumes job → calls Ollama → saves insight + `ai_insight.created` | S4 | Integration + LLM tests |
-| AC-A4 | Attach proof → `proof.attached` event | S3 | Integration (MinIO) test |
-| AC-A5 | `/metrics` returns proof-to-claim ratio; dashboard displays metrics | S3 (UI S5) | Contract + Playwright E2E |
-| AC-A6 | JSON and CSV export both work | S3 | Integration (round-trip) |
-| AC-A7 | Services restart without losing Postgres/MinIO data | S6 | E2E restart test |
+| AC    | Criterion                                                                 | Sprint     | Verified by               |
+| ----- | ------------------------------------------------------------------------- | ---------- | ------------------------- |
+| AC-A1 | `/health` returns ok                                                      | S2         | Contract/integration test |
+| AC-A2 | Create claim → persisted + `claim.created` event                          | S2         | Integration test          |
+| AC-A3 | Worker consumes job → calls Ollama → saves insight + `ai_insight.created` | S4         | Integration + LLM tests   |
+| AC-A4 | Attach proof → `proof.attached` event                                     | S3         | Integration (MinIO) test  |
+| AC-A5 | `/metrics` returns proof-to-claim ratio; dashboard displays metrics       | S3 (UI S5) | Contract + Playwright E2E |
+| AC-A6 | JSON and CSV export both work                                             | S3         | Integration (round-trip)  |
+| AC-A7 | Services restart without losing Postgres/MinIO data                       | S6         | E2E restart test          |
 
 ---
 
@@ -706,12 +713,12 @@ Each criterion from `PRD.md`/`SPECIFICATION.md` is owned by a sprint and verifie
 
 From `PRD.md` §9 — **out of scope for this plan**, recorded for continuity:
 
-| Phase | Description |
-|---|---|
-| **P0 — Local Docker Cell** | *This POC* — Terraform + Docker provider, full vertical slice (`v0.1.0`). |
-| **P1 — Kubernetes Cell** | Second Terraform module `infra/terraform/k8s/`, mapping each resource per `ARCHITECTURE.md` §9.1; same variables as ConfigMaps/Secrets; on k3s/kind/k3d. |
-| **P2 — Cloud (optional)** | Terraform + a cloud provider; managed Postgres + external S3 via the same adapters. |
-| **P3 — Beyond POC** | Deeper metrics, richer AI Steward, governance features — only when explicitly prioritized. |
+| Phase                      | Description                                                                                                                                              |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **P0 — Local Docker Cell** | _This POC_ — Terraform + Docker provider, full vertical slice (`v0.1.0`).                                                                                |
+| **P1 — Kubernetes Cell**   | Second Terraform module `infra/terraform/k8s/`, mapping each resource per `ARCHITECTURE.md` §9.1; same variables as ConfigMaps/Secrets; on k3s/kind/k3d. |
+| **P2 — Cloud (optional)**  | Terraform + a cloud provider; managed Postgres + external S3 via the same adapters.                                                                      |
+| **P3 — Beyond POC**        | Deeper metrics, richer AI Steward, governance features — only when explicitly prioritized.                                                               |
 
 The architecture is **cluster-ready by design**: stateless services (`web`/`api`/`worker`) scale horizontally; stateful services (`postgres`/`minio`) move to StatefulSets/PVCs or managed equivalents; the inference adapter lets Ollama be replaced without touching domain code.
 
@@ -737,23 +744,25 @@ The architecture is **cluster-ready by design**: stateless services (`web`/`api`
 
 ### 16.3 ADR index (to seed `docs/adr/`)
 
-| ADR | Decision (from `ARCHITECTURE.md`) |
-|---|---|
+| ADR  | Decision (from `ARCHITECTURE.md`)                      |
+| ---- | ------------------------------------------------------ |
 | 0001 | Terraform as primary orchestrator (not Docker Compose) |
-| 0002 | Local inference via Ollama behind an adapter |
-| 0003 | PostgreSQL 16 + pgvector as single canonical store |
-| 0004 | Redis as the AI job queue |
-| 0005 | MinIO for proof artifacts |
-| 0006 | Exclude heavyweight infrastructure at the POC stage |
+| 0002 | Local inference via Ollama behind an adapter           |
+| 0003 | PostgreSQL 16 + pgvector as single canonical store     |
+| 0004 | Redis as the AI job queue                              |
+| 0005 | MinIO for proof artifacts                              |
+| 0006 | Exclude heavyweight infrastructure at the POC stage    |
 
 ### 16.4 Pull Request template (DoD-encoded)
 
 ```md
 ## What & why
-- Requirement(s): FR-__ / NFR-__ / AC-__
+
+- Requirement(s): FR-** / NFR-** / AC-\_\_
 - Summary:
 
 ## Checklist (Definition of Done)
+
 - [ ] Tests written first and passing (unit + integration/E2E)
 - [ ] Coverage gate met (≥80% domain; CCI-v0 ≥95%)
 - [ ] fmt/lint clean; gitleaks clean; no secrets/state staged
@@ -766,4 +775,4 @@ The architecture is **cluster-ready by design**: stateless services (`web`/`api`
 
 ---
 
-*End of plan. Execute Section 10 sprint by sprint; gate every change through Section 8; verify against Section 14.*
+_End of plan. Execute Section 10 sprint by sprint; gate every change through Section 8; verify against Section 14._

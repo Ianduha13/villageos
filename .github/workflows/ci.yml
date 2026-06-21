@@ -1,0 +1,111 @@
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Third-party actions are pinned to full commit SHAs (supply-chain hardening);
+# the trailing comment records the human-readable version. Dependabot
+# (.github/dependabot.yml, github-actions ecosystem) keeps them current.
+#
+# Note: jobs use `npm install` rather than `npm ci`. The committed lockfile is
+# generated on the maintainer's macOS host, so it only records the host's
+# platform-specific native binaries (e.g. vitest's rolldown engine). `npm ci`
+# would not install the Linux binary on the runner; `npm install` re-resolves
+# the platform-native optional deps while still honouring the lockfile's pinned
+# versions for everything else.
+jobs:
+  lint:
+    name: Format & Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: 20, cache: npm }
+      - run: npm install --no-audit --no-fund
+      - run: npm run format:check
+      - run: npm run lint
+
+  secret-scan:
+    name: Secret Scan (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with: { fetch-depth: 0 }
+      # Pinned gitleaks binary (matches the local pre-commit version) so the
+      # .gitleaks.toml allowlist syntax is honoured identically; avoids the
+      # marketplace action's older bundled version and PR-comment permissions.
+      - name: Install gitleaks (pinned + checksum-verified)
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o gitleaks.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+          chmod +x gitleaks
+      - run: ./gitleaks git . --redact --verbose
+
+  commitlint:
+    name: Commit Lint
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: 20, cache: npm }
+      - run: npm install --no-audit --no-fund
+      - run: npx commitlint --from=${{ github.event.pull_request.base.sha }} --to=${{ github.event.pull_request.head.sha }} --verbose
+
+  test:
+    name: Tests & Coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: 20, cache: npm }
+      # npm bug #4828: the macOS-generated lockfile omits Linux-only native
+      # binaries (vitest's rolldown engine). Remove it so npm fully re-resolves
+      # the platform-native optional deps for this runner before running tests.
+      - run: rm -f package-lock.json && npm install --no-audit --no-fund
+      - run: npm run test:coverage
+
+  sast:
+    name: SAST (Semgrep)
+    runs-on: ubuntu-latest
+    # Pinned to an immutable digest (supply-chain hardening); bump the tag+digest manually.
+    container:
+      {
+        image: 'semgrep/semgrep:1.167.0@sha256:06938c1f365d3f67b8cedd8bc117607ae64253f88a0e768e9da9408548927dd6',
+      }
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - run: semgrep scan --config=auto --error
+
+  sca:
+    name: SCA (npm audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: 20, cache: npm }
+      - run: npm install --no-audit --no-fund
+      - run: npm audit --audit-level=high
+
+  osv-scan:
+    name: SCA (OSV-Scanner)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - name: Install OSV-Scanner (pinned + checksum-verified)
+        run: |
+          curl -sSfL https://github.com/google/osv-scanner/releases/download/v2.4.0/osv-scanner_linux_amd64 -o osv-scanner
+          echo "15314940c10d26af9c6649f150b8a47c1262e8fc7e17b1d1029b0e479e8ed8a0  osv-scanner" | sha256sum -c -
+          chmod +x osv-scanner
+      - run: ./osv-scanner scan --lockfile=package-lock.json
+
+  # --- Added in Sprint 1 (IaC): tfsec / checkov / trivy config + terraform validate ---
+  # --- Added in Sprint 5–6 (DAST): OWASP ZAP baseline against running api ---

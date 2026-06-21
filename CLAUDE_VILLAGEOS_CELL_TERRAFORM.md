@@ -102,20 +102,20 @@ VillageOS Cell
 
 Terraform must provision the following local Docker resources:
 
-| Service | Purpose |
-|---|---|
-| `web` | User interface for creating claims, adding proofs, viewing metrics |
-| `api` | Main backend and domain logic |
-| `worker` | AI Steward async worker |
-| `postgres` | Canonical state store |
-| `pgvector` | Semantic similarity / embeddings support |
-| `redis` | Queue for AI jobs |
-| `minio` | Local object storage for proof artifacts |
-| `ollama` | Local LLM inference service |
-| `villageos-network` | Dedicated Docker network |
-| `postgres_data` | Persistent Postgres volume |
-| `minio_data` | Persistent MinIO volume |
-| `ollama_models` | Persistent Ollama model volume |
+| Service             | Purpose                                                            |
+| ------------------- | ------------------------------------------------------------------ |
+| `web`               | User interface for creating claims, adding proofs, viewing metrics |
+| `api`               | Main backend and domain logic                                      |
+| `worker`            | AI Steward async worker                                            |
+| `postgres`          | Canonical state store                                              |
+| `pgvector`          | Semantic similarity / embeddings support                           |
+| `redis`             | Queue for AI jobs                                                  |
+| `minio`             | Local object storage for proof artifacts                           |
+| `ollama`            | Local LLM inference service                                        |
+| `villageos-network` | Dedicated Docker network                                           |
+| `postgres_data`     | Persistent Postgres volume                                         |
+| `minio_data`        | Persistent MinIO volume                                            |
+| `ollama_models`     | Persistent Ollama model volume                                     |
 
 ---
 
@@ -1002,18 +1002,18 @@ Do not implement full Kubernetes yet unless asked.
 
 But design with this mapping in mind:
 
-| Terraform Local Docker | Terraform Kubernetes |
-|---|---|
-| `docker_container.web` | `kubernetes_deployment.web` + `kubernetes_service.web` |
-| `docker_container.api` | `kubernetes_deployment.api` + `kubernetes_service.api` |
-| `docker_container.worker` | `kubernetes_deployment.worker` |
+| Terraform Local Docker      | Terraform Kubernetes                                   |
+| --------------------------- | ------------------------------------------------------ |
+| `docker_container.web`      | `kubernetes_deployment.web` + `kubernetes_service.web` |
+| `docker_container.api`      | `kubernetes_deployment.api` + `kubernetes_service.api` |
+| `docker_container.worker`   | `kubernetes_deployment.worker`                         |
 | `docker_container.postgres` | `kubernetes_stateful_set.postgres` or managed Postgres |
-| `docker_container.redis` | `kubernetes_deployment.redis` or managed Redis |
-| `docker_container.minio` | `kubernetes_stateful_set.minio` or external S3 |
-| `docker_container.ollama` | `kubernetes_deployment.ollama` with PVC |
-| Docker volumes | PersistentVolumeClaims |
-| Docker network | Kubernetes Services |
-| Terraform variables | ConfigMaps and Secrets |
+| `docker_container.redis`    | `kubernetes_deployment.redis` or managed Redis         |
+| `docker_container.minio`    | `kubernetes_stateful_set.minio` or external S3         |
+| `docker_container.ollama`   | `kubernetes_deployment.ollama` with PVC                |
+| Docker volumes              | PersistentVolumeClaims                                 |
+| Docker network              | Kubernetes Services                                    |
+| Terraform variables         | ConfigMaps and Secrets                                 |
 
 Future Kubernetes Terraform structure:
 

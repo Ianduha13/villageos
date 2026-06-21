@@ -26,8 +26,8 @@ manager — see `docs/EXECUTION_GUIDE.md` Appendix B.
 | ----- | ------------------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
 | **1** | `git commit`        | prettier · eslint (+ `terraform fmt`/`tflint` from S1) · gitleaks · commitlint · supply-chain audit (on dependency changes) | `.husky/pre-commit`, `.husky/commit-msg` |
 | **2** | `git push`          | unit tests must pass                                                                                                        | `.husky/pre-push`                        |
-| **3** | Pull Request        | AI **code review** of the diff vs. plan + conventions + correctness                                                         | `/code-review` (manual)                  |
-| **4** | Pull Request        | AI **security review** (OWASP / API / LLM Top 10, IaC, secrets)                                                             | `/security-review` (manual)              |
+| **3** | Pull Request        | AI **code review** of the diff vs. plan + conventions + correctness                                                         | `superpowers:code-reviewer` agent        |
+| **4** | Pull Request        | AI **security review** (OWASP / API / LLM Top 10, IaC, secrets)                                                             | `/security-review` skill                 |
 | **5** | Pull Request / push | CI: lint · secret-scan · commitlint · test · SAST · SCA (npm audit + OSV-Scanner)                                           | `.github/workflows/ci.yml`               |
 
 **Fail-closed:** a failure at any gate blocks every downstream gate. A red test never reaches review.

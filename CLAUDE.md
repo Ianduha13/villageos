@@ -51,8 +51,8 @@ they are **fail-closed** (a failure blocks everything downstream):
 
 1. **commit** → prettier · eslint · gitleaks · commitlint · supply-chain audit on dependency changes (`.husky/pre-commit`, `.husky/commit-msg`, `.lintstagedrc.cjs`)
 2. **push** → unit tests (`.husky/pre-push`)
-3. **PR** → `/code-review`
-4. **PR** → `/security-review`
+3. **PR** → **code review** via the **`superpowers:code-reviewer`** agent (use `superpowers:requesting-code-review` before requesting, `superpowers:receiving-code-review` when acting on feedback) — not a generic `/code-review`
+4. **PR** → **security review** via the **`/security-review`** skill (there is no superpowers-namespaced security review; apply the same `superpowers:receiving-code-review` discipline to its findings)
 5. **CI** (`.github/workflows/ci.yml`) → lint · secret-scan · commitlint · test · SAST (Semgrep) · SCA (npm audit + OSV-Scanner)
 
 ## Non-negotiable rules

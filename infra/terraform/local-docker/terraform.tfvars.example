@@ -1,9 +1,26 @@
-# Copy to terraform.tfvars (git-ignored) and adjust locally.
-project_name      = "villageos"
-postgres_db       = "villageos"
-postgres_user     = "village"
-postgres_password = "village"
-minio_root_user   = "village"
+# Copy to terraform.tfvars (git-ignored) and adjust locally — NEVER commit the
+# real file. terraform.tfvars feeds the Terraform/Docker provider; .env (also
+# git-ignored, see ../../../.env.example) feeds the host npm tooling and the
+# app containers. Keep the two in sync.
+
+# --- Credentials & models (set these) ---
+project_name        = "villageos"
+postgres_db         = "villageos"
+postgres_user       = "village"
+postgres_password   = "village"
+minio_root_user     = "village"
 minio_root_password = "villagepassword"
 llm_chat_model      = "llama3.2"
 llm_embedding_model = "nomic-embed-text"
+
+# --- Fixed Appendix-A constants — have defaults; override only intentionally ---
+# network_name       = "villageos-network"
+# minio_bucket       = "proofs"
+# web_port           = 3000
+# api_port           = 8080
+# minio_api_port     = 9000
+# minio_console_port = 9001
+# ollama_port        = 11434
+# postgres_port      = 5432
+# redis_port         = 6379
+# retain_volumes     = false

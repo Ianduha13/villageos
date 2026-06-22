@@ -176,7 +176,7 @@ cp .env.example .env
 make infra-init     # terraform init
 make infra-up       # terraform apply -auto-approve  → starts all containers
 make pull-models    # downloads llama3.2 + nomic-embed-text into the Ollama volume
-make test-flow      # creates a sample claim and prints metrics
+make test-flow      # runs the Sprint 1 AC assertion suite (Claim→Export E2E lands in S5+)
 ```
 
 Under the hood, `make infra-up` runs Terraform inside `infra/terraform/local-docker/`:
@@ -200,23 +200,50 @@ deterministic names and restart policies.
 make infra-down     # terraform destroy -auto-approve → removes containers and network
 ```
 
-Persistent volumes retain Postgres, MinIO, and Ollama data across container restarts.
+**Data & volume behavior (ADR-0010):**
+
+- **Restart preserves data.** Postgres, MinIO, and Ollama data lives in the named volumes
+  `postgres_data` / `minio_data` / `ollama_models` and survives `docker restart` and container
+  recreation (AC-T4). Redis is intentionally volume-less — its job queue is ephemeral.
+- **`make infra-down` removes those volumes and their data by default** — a clean teardown. Back up
+  anything you need first.
+- To keep the data across a teardown, set `retain_volumes = true` in `terraform.tfvars`; the teardown
+  then detaches the volumes from Terraform state before destroying, so Docker keeps them.
+  (Re-provisioning over retained volumes requires `terraform import`, or remove them with
+  `docker volume rm postgres_data minio_data ollama_models`.)
+
+### 4. Verify persistence & teardown (AC-T4 / AC-T6)
+
+These two assertion scripts are disruptive (they restart / destroy), so they are run by hand during
+the M1 exit demo rather than by `make test-flow`:
+
+```bash
+# AC-T4 — write markers, restart Postgres/MinIO/Ollama, re-read (run with the Cell up):
+bash infra/terraform/local-docker/tests/assert-restart-persistence.sh
+
+# AC-T6 — after teardown, confirm containers/network are gone + volume behavior:
+make infra-down && bash infra/terraform/local-docker/tests/assert-destroy.sh
+```
+
+(Ollama model persistence is exercised only after `make pull-models`.)
 
 ---
 
 ## Service URLs
 
-After `make infra-up`, Terraform outputs the following endpoints:
+After `make infra-up`, `terraform output` prints the four host-reachable URLs (web, api, MinIO
+console, Ollama). Exposure follows ADR-0013 — only those four are published, bound to the host
+loopback; Postgres, Redis, and the MinIO S3 API are reachable only from inside `villageos-network`:
 
-| Service        | URL                    | Purpose                             |
-| -------------- | ---------------------- | ----------------------------------- |
-| Web            | http://localhost:3000  | Dashboard, claims, metrics, export  |
-| API            | http://localhost:8080  | REST backend                        |
-| MinIO Console  | http://localhost:9001  | Object storage UI (proof artifacts) |
-| MinIO API (S3) | http://localhost:9000  | S3-compatible endpoint              |
-| Ollama         | http://localhost:11434 | Local LLM inference                 |
-| Postgres       | localhost:5432         | Canonical state store               |
-| Redis          | localhost:6379         | AI job queue                        |
+| Service        | Address                | Exposure                          | Purpose                             |
+| -------------- | ---------------------- | --------------------------------- | ----------------------------------- |
+| Web            | http://localhost:3000  | host loopback (127.0.0.1)         | Dashboard, claims, metrics, export  |
+| API            | http://localhost:8080  | host loopback (127.0.0.1)         | REST backend                        |
+| MinIO Console  | http://127.0.0.1:9001  | host loopback (127.0.0.1)         | Object storage UI (proof artifacts) |
+| Ollama         | http://127.0.0.1:11434 | host loopback (127.0.0.1)         | Local LLM inference                 |
+| MinIO API (S3) | minio:9000             | internal-only (villageos-network) | S3-compatible endpoint              |
+| Postgres       | postgres:5432          | internal-only (use `make db`)     | Canonical state store               |
+| Redis          | redis:6379             | internal-only                     | AI job queue                        |
 
 ---
 

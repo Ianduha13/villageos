@@ -30,6 +30,16 @@ infra-up: ## terraform apply — start the seven-service Cell
 	terraform -chdir=$(TF_DIR) apply -auto-approve
 
 infra-down: ## terraform destroy — tear the Cell down (removes volumes unless retain_volumes=true)
+	@retain=$$(echo 'var.retain_volumes' | terraform -chdir=$(TF_DIR) console 2>/dev/null || echo false); \
+	if [ "$$retain" = "true" ]; then \
+		echo "==> retain_volumes=true — detaching the named volumes from state so destroy keeps their data"; \
+		for v in postgres_data minio_data ollama_models; do \
+			if terraform -chdir=$(TF_DIR) state list 2>/dev/null | grep -qx "docker_volume.$$v"; then \
+				terraform -chdir=$(TF_DIR) state rm "docker_volume.$$v" >/dev/null || { \
+					echo "ERROR: failed to detach docker_volume.$$v from state; aborting before destroy to avoid deleting retained data" >&2; exit 1; }; \
+			fi; \
+		done; \
+	fi
 	terraform -chdir=$(TF_DIR) destroy -auto-approve
 
 pull-models: ## download the Ollama models into villageos-ollama (heavy: ~GBs, local only)

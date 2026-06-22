@@ -60,7 +60,7 @@ community can record **claims** (needs, observations, proposals…), back them w
 VillageOS Cell
 │
 ├── Interface
-│   └── web                  (React / Next.js UI)
+│   └── web                  (Next.js Shadcn UI / tailwind UI)
 │
 ├── Core
 │   ├── api                  (Node.js REST backend + domain logic)

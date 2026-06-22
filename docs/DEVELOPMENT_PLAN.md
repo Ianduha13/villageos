@@ -67,16 +67,16 @@ This plan is the **single source of truth for how the Cell is built**: the order
 
 ## 2. Executive Summary
 
-| Dimension          | Summary                                                                                                                                                                  |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Goal**           | Ship a working VillageOS Cell POC (`v0.1.0`) that satisfies every acceptance criterion in `PRD.md` and `SPECIFICATION.md`.                                               |
-| **Approach**       | 7 sequential sprints (Sprint 0–6), test-first, with mandatory review/security/commit gates per change.                                                                   |
-| **Duration**       | ~12 weeks: **2026-06-22 → 2026-09-13**.                                                                                                                                  |
-| **Team**           | One AI-assisted developer; review and security "roles" fulfilled by AI agents plus automated CI gates.                                                                   |
-| **Tech**           | Terraform ≥ 1.7.0 (`kreuzwerker/docker ~> 3.0`), Node.js 20 (Fastify), PostgreSQL 16 + pgvector, Redis 7, MinIO, Ollama (`llama3.2`, `nomic-embed-text`), React/Next.js. |
-| **Quality model**  | Test pyramid (unit → integration → contract → IaC → E2E); ≥ 80% coverage on domain logic; **no commit merges unless all tests pass and both AI reviews are clean.**      |
-| **Security model** | NIST SSDF backbone; OWASP Top 10 / API Top 10 / **LLM Top 10**; IaC scanning (tfsec/checkov/trivy); secret scanning (gitleaks); SAST/SCA/DAST in CI.                     |
-| **Versioning**     | Conventional Commits 1.0.0 → SemVer, enforced by commitlint, released via release-please.                                                                                |
+| Dimension          | Summary                                                                                                                                                                                 |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Goal**           | Ship a working VillageOS Cell POC (`v0.1.0`) that satisfies every acceptance criterion in `PRD.md` and `SPECIFICATION.md`.                                                              |
+| **Approach**       | 7 sequential sprints (Sprint 0–6), test-first, with mandatory review/security/commit gates per change.                                                                                  |
+| **Duration**       | ~12 weeks: **2026-06-22 → 2026-09-13**.                                                                                                                                                 |
+| **Team**           | One AI-assisted developer; review and security "roles" fulfilled by AI agents plus automated CI gates.                                                                                  |
+| **Tech**           | Terraform ≥ 1.7.0 (`kreuzwerker/docker ~> 3.0`), Node.js 20 (Fastify), PostgreSQL 16 + pgvector, Redis 7, MinIO, Ollama (`llama3.2`, `nomic-embed-text`), Next.js Shadcn UI / tailwind. |
+| **Quality model**  | Test pyramid (unit → integration → contract → IaC → E2E); ≥ 80% coverage on domain logic; **no commit merges unless all tests pass and both AI reviews are clean.**                     |
+| **Security model** | NIST SSDF backbone; OWASP Top 10 / API Top 10 / **LLM Top 10**; IaC scanning (tfsec/checkov/trivy); secret scanning (gitleaks); SAST/SCA/DAST in CI.                                    |
+| **Versioning**     | Conventional Commits 1.0.0 → SemVer, enforced by commitlint, released via release-please.                                                                                               |
 
 **Seven milestones:** M0 Governance ready · M1 Cell provisions via Terraform · M2 Data layer + claims API · M3 Full API + metrics/CCI-v0 · M4 AI Steward operational · M5 Web UI complete · M6 `v0.1.0` released.
 
@@ -145,7 +145,7 @@ The Cell is built by **one developer working with AI assistance**. The classic e
 | SQL + PostgreSQL 16 + pgvector                          | Sprints 2–4 | Core    |
 | Redis queues / worker patterns                          | Sprint 4    | Working |
 | LLM integration & prompt safety (Ollama)                | Sprint 4    | Working |
-| React / Next.js                                         | Sprint 5    | Core    |
+| Next.js Shadcn UI / tailwind                            | Sprint 5    | Core    |
 | CI/CD, security tooling (tfsec, Semgrep, ZAP, gitleaks) | Sprint 0+   | Working |
 
 ### 4.3 AI agents & "superpowers" used as review gates
@@ -168,7 +168,7 @@ The Cell is built by **one developer working with AI assistance**. The classic e
 - **Queue:** Redis 7.
 - **Object storage:** MinIO (S3-compatible), bucket `proofs`.
 - **Inference:** Ollama (`llama3.2` chat, `nomic-embed-text` embeddings), behind an **inference adapter** (NFR-9) so llama.cpp / vLLM / OpenAI-compatible backends are drop-in.
-- **Web:** React / Next.js (minimal UI is acceptable per the spec).
+- **Web:** Next.js Shadcn UI / tailwind (minimal UI is acceptable per the spec).
 
 ### 5.2 Quality & security toolchain
 
@@ -556,13 +556,13 @@ Every sprint below runs the **same inner loop** (Section 7.3) and exits only thr
 
 **Deliverables**
 
-- `apps/web` (React/Next.js) + Dockerfile.
+- `apps/web` (Next.js Shadcn UI / tailwind) + Dockerfile.
 - **Dashboard** (metric cards + CCI-v0), **Claims** list/create, **Claim Detail** (title, description, status, proofs, decisions, AI insights, event history), **Metrics** screen, **Export** (JSON/CSV) actions.
 - Output encoding everywhere claim/proof text is rendered.
 
 **Dependencies:** Sprint 3 (metrics/export endpoints), Sprint 4 (insights endpoint), Sprint 2 (claims).
 
-**Embedded tests:** component tests (React Testing Library) per screen; **Playwright E2E** for each user path — create a claim in the UI, attach a proof, see an AI insight appear, view metrics, trigger an export. Maps to **AC-A5** (dashboard displays metrics).
+**Embedded tests:** component tests (Next.js Testing Library) per screen; **Playwright E2E** for each user path — create a claim in the UI, attach a proof, see an AI insight appear, view metrics, trigger an export. Maps to **AC-A5** (dashboard displays metrics).
 
 **Security focus:** OWASP Top 10 for the frontend — XSS via output encoding, no secrets in client bundles, safe handling of artifact links; CSP where feasible.
 

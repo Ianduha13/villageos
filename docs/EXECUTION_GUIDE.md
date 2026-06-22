@@ -248,7 +248,7 @@ _Grounds in: `DEVELOPMENT_PLAN.md` §5.3, `README.md` "Directory Structure"._
 ```text
 villageos-cell/
 ├── apps/
-│   ├── web/         # React/Next.js UI            → filled in Sprint 5
+│   ├── web/         # Next.js Shadcn UI / tailwind UI → filled in Sprint 5
 │   ├── api/         # Fastify backend + domain     → Sprints 2–3
 │   └── worker/      # AI Steward async worker      → Sprint 4
 ├── infra/

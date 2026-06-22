@@ -269,7 +269,7 @@ Every important action generates an event — this table is the append-only coor
 ### 5.3 Required Stack (and exclusions)
 
 **Stack:** Terraform · Terraform Docker Provider (`kreuzwerker/docker ~> 3.0`) · Docker Engine ·
-Node.js 20+ (Express or Fastify) · PostgreSQL 16 + pgvector · Redis 7 · MinIO · Ollama · React/Next.js
+Node.js 20+ (Express or Fastify) · PostgreSQL 16 + pgvector · Redis 7 · MinIO · Ollama · Next.js Shadcn UI / tailwind
 or minimal web app · plain SQL migrations · JSON & CSV export.
 
 **Explicitly excluded** (unless requested later): Kafka, blockchain, IPFS, service mesh, Istio, Vault,

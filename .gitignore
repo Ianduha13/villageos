@@ -33,3 +33,6 @@ test-results/
 data/exports/*.json
 data/exports/*.csv
 !data/exports/.gitkeep
+
+# Riptide artifacts (cloud-synced)
+.humanlayer/tasks/

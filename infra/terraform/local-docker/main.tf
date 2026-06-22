@@ -36,7 +36,31 @@ locals {
     minio    = "minio/minio@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e"       # RELEASE.2025-09-07T16-13-09Z
     mc       = "minio/mc@sha256:a7fe349ef4bd8521fb8497f55c6042871b2ae640607cf99d9bede5e9bdf11727"          # 9.6
     ollama   = "ollama/ollama@sha256:bfc9c6d53cc6989aa5131a6fde6b162b2802d4d337657f3253b5f69579bddeee"     # latest @ 2026-06-21
+    # PLACEHOLDER for web/api/worker — replaced by the real image in S2 (api) /
+    # S4 (worker) / S5 (web). Non-root (uid 101), listens on 8080 (ADR-0007).
+    app = "nginxinc/nginx-unprivileged@sha256:26b5d4920434bc4d8c17a68201488cf4b3d2391f0d25305cdfe66ccdc6d18aa4" # alpine
   }
+
+  # Shared backend env wiring for api + worker (service discovery by container
+  # name on villageos-network). Secrets flow from sensitive variables; only
+  # *.example files are committed. The real images consume these in S2/S4.
+  backend_env = [
+    "POSTGRES_HOST=postgres",
+    "POSTGRES_PORT=${var.postgres_port}",
+    "POSTGRES_DB=${var.postgres_db}",
+    "POSTGRES_USER=${var.postgres_user}",
+    "POSTGRES_PASSWORD=${var.postgres_password}",
+    "DATABASE_URL=postgresql://${var.postgres_user}:${var.postgres_password}@postgres:${var.postgres_port}/${var.postgres_db}",
+    "REDIS_URL=redis://redis:${var.redis_port}",
+    "S3_ENDPOINT=http://minio:${var.minio_api_port}",
+    "S3_BUCKET=${var.minio_bucket}",
+    "S3_ACCESS_KEY=${var.minio_root_user}",
+    "S3_SECRET_KEY=${var.minio_root_password}",
+    "LLM_PROVIDER=local",
+    "LLM_BASE_URL=http://ollama:${var.ollama_port}",
+    "LLM_CHAT_MODEL=${var.llm_chat_model}",
+    "LLM_EMBEDDING_MODEL=${var.llm_embedding_model}",
+  ]
 }
 
 resource "docker_image" "postgres" {
@@ -57,6 +81,10 @@ resource "docker_image" "mc" {
 
 resource "docker_image" "ollama" {
   name = local.images.ollama
+}
+
+resource "docker_image" "app" {
+  name = local.images.app
 }
 
 # --- PostgreSQL 16 + pgvector (ADR-0003) -----------------------------------
@@ -93,8 +121,11 @@ resource "docker_container" "postgres" {
   }
 
   capabilities {
+    # CAP_ prefix matches the form Docker reports back, so `terraform apply`
+    # stays idempotent (without it the provider sees a perpetual diff and
+    # replaces postgres every apply — a data-loss / AC-T4 hazard).
     drop = ["ALL"]
-    add  = ["CHOWN", "SETGID", "SETUID", "DAC_OVERRIDE", "FOWNER"]
+    add  = ["CAP_CHOWN", "CAP_SETGID", "CAP_SETUID", "CAP_DAC_OVERRIDE", "CAP_FOWNER"]
   }
   security_opts = ["no-new-privileges:true"]
   read_only     = true
@@ -268,5 +299,145 @@ resource "docker_container" "createbucket" {
   read_only     = true
   tmpfs = {
     "/tmp" = ""
+  }
+}
+
+# --- App services: web / api / worker (ADR-0007) ---------------------------
+# PLACEHOLDER images (nginx-unprivileged) keep the 7-container topology real
+# while honoring the IaC-only boundary; replaced by the real images in
+# S2 (api) / S4 (worker) / S5 (web). Non-root (uid 101), read-only root + tmpfs,
+# all caps dropped. web/api publish to 127.0.0.1 only; worker is internal.
+
+# api — REST API + domain logic. Depends on the stores it talks to.
+resource "docker_container" "api" {
+  name    = "${var.project_name}-api" # PLACEHOLDER → real image in S2
+  image   = docker_image.app.image_id
+  restart = "unless-stopped"
+  env     = local.backend_env
+
+  depends_on = [
+    docker_container.postgres,
+    docker_container.redis,
+    docker_container.minio,
+  ]
+
+  networks_advanced {
+    name    = docker_network.villageos.name
+    aliases = ["api"]
+  }
+
+  ports {
+    internal = 8080
+    external = var.api_port
+    ip       = "127.0.0.1"
+  }
+
+  healthcheck {
+    test     = ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080"]
+    interval = "10s"
+    timeout  = "5s"
+    retries  = 5
+  }
+
+  labels {
+    label = "villageos.placeholder"
+    value = "true"
+  }
+
+  capabilities {
+    drop = ["ALL"]
+  }
+  security_opts = ["no-new-privileges:true"]
+  read_only     = true
+  tmpfs = {
+    "/tmp"             = ""
+    "/var/cache/nginx" = ""
+  }
+}
+
+# worker — async AI Steward (Redis consumer). No host port.
+resource "docker_container" "worker" {
+  name    = "${var.project_name}-worker" # PLACEHOLDER → real image in S4
+  image   = docker_image.app.image_id
+  restart = "unless-stopped"
+  env     = local.backend_env
+
+  depends_on = [
+    docker_container.redis,
+    docker_container.ollama,
+    docker_container.postgres,
+  ]
+
+  networks_advanced {
+    name    = docker_network.villageos.name
+    aliases = ["worker"]
+  }
+
+  healthcheck {
+    test     = ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080"]
+    interval = "10s"
+    timeout  = "5s"
+    retries  = 5
+  }
+
+  labels {
+    label = "villageos.placeholder"
+    value = "true"
+  }
+
+  capabilities {
+    drop = ["ALL"]
+  }
+  security_opts = ["no-new-privileges:true"]
+  read_only     = true
+  tmpfs = {
+    "/tmp"             = ""
+    "/var/cache/nginx" = ""
+  }
+}
+
+# web — browser UI. Depends on api.
+resource "docker_container" "web" {
+  name    = "${var.project_name}-web" # PLACEHOLDER → real image in S5
+  image   = docker_image.app.image_id
+  restart = "unless-stopped"
+
+  env = [
+    "API_BASE_URL=http://localhost:${var.api_port}",
+  ]
+
+  depends_on = [docker_container.api]
+
+  networks_advanced {
+    name    = docker_network.villageos.name
+    aliases = ["web"]
+  }
+
+  ports {
+    internal = 8080
+    external = var.web_port
+    ip       = "127.0.0.1"
+  }
+
+  healthcheck {
+    test     = ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080"]
+    interval = "10s"
+    timeout  = "5s"
+    retries  = 5
+  }
+
+  labels {
+    label = "villageos.placeholder"
+    value = "true"
+  }
+
+  capabilities {
+    drop = ["ALL"]
+  }
+  security_opts = ["no-new-privileges:true"]
+  read_only     = true
+  tmpfs = {
+    "/tmp"             = ""
+    "/var/cache/nginx" = ""
   }
 }
